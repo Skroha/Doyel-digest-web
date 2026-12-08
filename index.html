@@ -513,6 +513,20 @@
       --card-glow: rgba(52, 211, 153, 0.22);
     }
 
+    .card-articles {
+      --card-accent: rgba(20, 184, 166, 0.62);
+      --card-accent-bright: rgba(16, 185, 129, 0.8);
+      --card-tint: rgba(20, 184, 166, 0.15);
+      --card-glow: rgba(16, 185, 129, 0.24);
+    }
+
+    .card-papers {
+      --card-accent: rgba(99, 102, 241, 0.62);
+      --card-accent-bright: rgba(168, 85, 247, 0.8);
+      --card-tint: rgba(99, 102, 241, 0.16);
+      --card-glow: rgba(168, 85, 247, 0.24);
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -575,6 +589,18 @@
       color: #A7F3D0;
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(52, 211, 153, 0.2));
       border-color: rgba(96, 165, 250, 0.4);
+    }
+
+    .cat-articles {
+      color: #5EEAD4;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.24), rgba(16, 185, 129, 0.2));
+      border-color: rgba(45, 212, 191, 0.42);
+    }
+
+    .cat-papers {
+      color: #DDD6FE;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.26), rgba(168, 85, 247, 0.22));
+      border-color: rgba(167, 139, 250, 0.44);
     }
 
     .lang-badge {
@@ -881,7 +907,7 @@
     }
 
     /* Responsive Adjustments */
-    @media (max-width: 980px) {
+    @media (max-width: 1140px) {
       .floating-nav {
         flex-wrap: wrap;
         border-radius: 24px;
@@ -965,6 +991,8 @@
           <button type="button" class="filter-pill" data-section="Crypto Market" role="tab" aria-selected="false">Crypto Market</button>
           <button type="button" class="filter-pill" data-section="Skill Market Value" role="tab" aria-selected="false">Skill Market Value</button>
           <button type="button" class="filter-pill" data-section="Jobs" role="tab" aria-selected="false">Jobs</button>
+          <button type="button" class="filter-pill" data-section="Tech Articles" role="tab" aria-selected="false">Tech Articles</button>
+          <button type="button" class="filter-pill" data-section="Research Papers" role="tab" aria-selected="false">Research Papers</button>
         </div>
 
         <div class="status-badge" title="Live digest update status">
@@ -980,7 +1008,7 @@
         <div class="editorial-kicker">The Doyel Chronicle • Digital Edition</div>
         <h1>Curated Intelligence, <em>Floating in Clarity</em></h1>
         <p class="editorial-subtitle">
-          Bilingual dispatches across News, Sports, Tech &amp; AI, Crypto Market, Skill Market Value, and Jobs — presented in an Apple-inspired frosted glass reading room.
+          Bilingual dispatches across News, Sports, Tech &amp; AI, Crypto Market, Skill Market Value, Jobs, Tech Articles, and Research Papers — presented in an Apple-inspired frosted glass reading room.
         </p>
         <div class="editorial-rule">
           <span id="active-section-label">Section: News</span>
@@ -1796,6 +1824,8 @@
         if (val === "crypto market" || val === "crypto") return "Crypto Market";
         if (val === "skill market value" || val === "skills") return "Skill Market Value";
         if (val === "jobs" || val === "job") return "Jobs";
+        if (val === "tech articles" || val === "tech article" || val === "articles") return "Tech Articles";
+        if (val === "research papers" || val === "research paper" || val === "papers") return "Research Papers";
         return String(rawCategory || "News").trim() || "News";
       }
 
@@ -1826,6 +1856,10 @@
             return "cat-skill";
           case "Jobs":
             return "cat-jobs";
+          case "Tech Articles":
+            return "cat-articles";
+          case "Research Papers":
+            return "cat-papers";
           default:
             return "cat-news";
         }
@@ -1845,6 +1879,10 @@
             return "card-skill";
           case "Jobs":
             return "card-jobs";
+          case "Tech Articles":
+            return "card-articles";
+          case "Research Papers":
+            return "card-papers";
           default:
             return "card-news";
         }
@@ -2005,7 +2043,7 @@
       }
 
       function renderCards() {
-        renderedItems = digestItems.filter(function (item) {
+        const filteredAll = digestItems.filter(function (item) {
           const itemSection = normalizeSection(item.category);
           if (itemSection !== activeSection) return false;
 
@@ -2015,6 +2053,11 @@
           }
           return true;
         });
+
+        renderedItems =
+          activeSection === "Tech Articles" || activeSection === "Research Papers"
+            ? filteredAll.slice(0, 10)
+            : filteredAll;
 
         gridEl.innerHTML = "";
         const fragment = document.createDocumentFragment();

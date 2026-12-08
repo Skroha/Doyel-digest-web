@@ -19,6 +19,8 @@ VALID_SECTIONS = (
     "News",
     "Sports",
     "Tech & AI",
+    "Tech Articles",
+    "Research Papers",
     "Crypto Market",
     "Skill Market Value",
     "Jobs",
@@ -52,6 +54,19 @@ SPORTS_URL_HINTS = (
     "bbc.com/sport",
     "goal.com",
     "skysports.com",
+)
+TECH_ARTICLE_DOMAINS = (
+    "blog.cloudflare.com",
+    "netflixtechblog.com",
+    "engineering.fb.com",
+    "github.blog/engineering",
+    "aws.amazon.com/blogs/architecture",
+    "stackoverflow.blog",
+)
+RESEARCH_DOMAINS = (
+    "arxiv.org",
+    "research.google",
+    "huggingface.co/papers",
 )
 TECH_DOMAINS = (
     "techcrunch.com",
@@ -130,6 +145,16 @@ def _resolve_section(raw: Dict[str, Any], link: str) -> str:
 
     if any(hint in link_lower for hint in JOB_URL_HINTS) or explicit in ("jobs", "job"):
         return "Jobs"
+
+    if explicit in ("tech articles", "engineering") or any(
+        d in link_lower for d in TECH_ARTICLE_DOMAINS
+    ):
+        return "Tech Articles"
+
+    if explicit in ("research papers", "research", "papers") or any(
+        d in link_lower for d in RESEARCH_DOMAINS
+    ):
+        return "Research Papers"
 
     if explicit in ("tech & ai", "tech", "ai") or any(d in link_lower for d in TECH_DOMAINS):
         return "Tech & AI"
@@ -353,7 +378,30 @@ def publish_digest_items(
     incoming_list = [new_items] if isinstance(new_items, dict) else list(new_items)
     normalized_new = [_normalize_item(item, idx) for idx, item in enumerate(incoming_list)]
 
-    merged_items = (normalized_new + existing_items)[:max_items]
+    merged_raw = normalized_new + existing_items
+    filtered_items: List[Dict[str, Any]] = []
+    tech_art_count = 0
+    research_count = 0
+    other_count = 0
+    for item in merged_raw:
+        sec = item.get("section") or item.get("category") or "News"
+        if sec == "Tech Articles":
+            if tech_art_count >= 10:
+                continue
+            tech_art_count += 1
+            filtered_items.append(item)
+        elif sec == "Research Papers":
+            if research_count >= 10:
+                continue
+            research_count += 1
+            filtered_items.append(item)
+        else:
+            if other_count >= max_items:
+                continue
+            other_count += 1
+            filtered_items.append(item)
+
+    merged_items = filtered_items
     updated_at = _format_timestamp()
 
     updated_payload = {
