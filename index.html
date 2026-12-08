@@ -437,6 +437,172 @@
       font-weight: 600;
     }
 
+    /* Sports Sub-Navigation & BD Time Schedule Block */
+    .sports-subnav {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .sports-subnav.visible {
+      display: flex;
+    }
+
+    .sports-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow: var(--glass-specular);
+    }
+
+    .sports-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .sports-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sports-pill.active {
+      color: #FEF3C7;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(249, 115, 22, 0.22));
+      border-color: rgba(251, 191, 36, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .schedule-block {
+      display: none;
+      margin-bottom: 26px;
+      padding: 22px 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      border-top: 2px solid rgba(245, 158, 11, 0.55);
+      border-radius: var(--radius-card);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+    }
+
+    .schedule-block.visible {
+      display: block;
+    }
+
+    .schedule-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .schedule-tz-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: #FCD34D;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+    }
+
+    .schedule-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .schedule-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-comp {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .schedule-time-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6EE7B7;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      white-space: nowrap;
+    }
+
+    .schedule-teams {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .schedule-type {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .schedule-empty {
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
     /* Apple Liquid Glass Cards Grid */
     .cards-grid {
       display: grid;
@@ -1054,6 +1220,24 @@
           <span aria-hidden="true">•</span>
           <span>Bangla &amp; English Editions</span>
         </div>
+      </section>
+
+      <!-- Sports Sub-Navigation (Football, Cricket, Other) -->
+      <div class="sports-subnav" id="sports-subnav">
+        <div class="sports-pills" role="tablist" aria-label="Sports Sub-Categories">
+          <button type="button" class="sports-pill active" data-sport="Football" role="tab" aria-selected="true">Football</button>
+          <button type="button" class="sports-pill" data-sport="Cricket" role="tab" aria-selected="false">Cricket</button>
+          <button type="button" class="sports-pill" data-sport="Other" role="tab" aria-selected="false">Other</button>
+        </div>
+      </div>
+
+      <!-- Today's Sports Schedule Block (BD Time) -->
+      <section class="schedule-block" id="sports-schedule-block" aria-live="polite">
+        <div class="schedule-header">
+          <h3 class="schedule-title" id="schedule-title">Today's Football Schedule (BD Time)</h3>
+          <span class="schedule-tz-badge">BST • GMT+6</span>
+        </div>
+        <div id="schedule-content"></div>
       </section>
 
       <!-- Cards Grid -->
@@ -2077,6 +2261,11 @@
       const pillGlider = document.getElementById("pill-glider");
       const sectionPills = Array.from(document.querySelectorAll(".filter-pill"));
       const langPills = Array.from(document.querySelectorAll(".lang-pill"));
+      const sportsSubnavEl = document.getElementById("sports-subnav");
+      const sportPills = Array.from(document.querySelectorAll(".sports-pill"));
+      const scheduleBlockEl = document.getElementById("sports-schedule-block");
+      const scheduleTitleEl = document.getElementById("schedule-title");
+      const scheduleContentEl = document.getElementById("schedule-content");
 
       // Modal elements
       const modalEl = document.getElementById("preview-modal");
@@ -2090,8 +2279,10 @@
       const modalCloseBtn = document.getElementById("modal-close");
 
       let digestItems = [];
+      let digestSchedules = { football: [], cricket: [] };
       let renderedItems = [];
       let activeSection = "News";
+      let activeSportSub = "Football";
       let activeLanguage = "All";
       let lastFocusedEl = null;
 
@@ -2119,6 +2310,42 @@
         }
         const text = (item.title || "") + " " + (item.summary || "");
         return /[\u0980-\u09FF]/.test(text) ? "Bangla" : "English";
+      }
+
+      function inferSportCategory(item) {
+        if (item.sport_category) {
+          const sc = String(item.sport_category).trim().toLowerCase();
+          if (sc === "football" || sc === "soccer") return "Football";
+          if (sc === "cricket") return "Cricket";
+          return "Other";
+        }
+        const hay = [item.title, item.summary, item.source].join(" ").toLowerCase();
+        if (
+          hay.includes("cricket") ||
+          hay.includes("espncricinfo") ||
+          hay.includes("wtc") ||
+          hay.includes("odi") ||
+          hay.includes("t20") ||
+          hay.includes("test ") ||
+          hay.includes("ক্রিকেট") ||
+          hay.includes("টেস্ট") ||
+          hay.includes("বোলিং") ||
+          hay.includes("টাইগার")
+        ) {
+          return "Cricket";
+        }
+        if (
+          hay.includes("football") ||
+          hay.includes("soccer") ||
+          hay.includes("premier league") ||
+          hay.includes("champions league") ||
+          hay.includes("fifa") ||
+          hay.includes("uefa") ||
+          hay.includes("ফুটবল")
+        ) {
+          return "Football";
+        }
+        return "Other";
       }
 
       function getSectionBadgeClass(section) {
@@ -2321,10 +2548,85 @@
         return article;
       }
 
+      function renderSportsSchedule() {
+        if (activeSection !== "Sports" || activeSportSub === "Other") {
+          scheduleBlockEl.classList.remove("visible");
+          return;
+        }
+
+        scheduleBlockEl.classList.add("visible");
+        const isFootball = activeSportSub === "Football";
+        scheduleTitleEl.textContent = isFootball
+          ? "Today's Football Schedule (BD Time)"
+          : "Today's Cricket Schedule (BD Time)";
+
+        const matches = isFootball
+          ? (Array.isArray(digestSchedules.football) ? digestSchedules.football : [])
+          : (Array.isArray(digestSchedules.cricket) ? digestSchedules.cricket : []);
+
+        scheduleContentEl.innerHTML = "";
+        if (matches.length === 0) {
+          const emptyMsg = document.createElement("div");
+          emptyMsg.className = "schedule-empty";
+          emptyMsg.textContent = "No matches scheduled in BD time today";
+          scheduleContentEl.appendChild(emptyMsg);
+          return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "schedule-grid";
+
+        matches.forEach(function (m) {
+          const card = document.createElement("div");
+          card.className = "schedule-item";
+
+          const top = document.createElement("div");
+          top.className = "schedule-item-top";
+
+          const comp = document.createElement("span");
+          comp.className = "schedule-comp";
+          comp.textContent = m.competition || (isFootball ? "Football" : "Cricket");
+
+          const timePill = document.createElement("span");
+          timePill.className = "schedule-time-pill";
+          timePill.textContent = m.time_bd || "TBD (BD Time)";
+
+          top.appendChild(comp);
+          top.appendChild(timePill);
+
+          const teams = document.createElement("div");
+          teams.className = "schedule-teams";
+          teams.textContent = m.teams || "Matchup TBD";
+
+          card.appendChild(top);
+          card.appendChild(teams);
+
+          if (m.match_type) {
+            const mType = document.createElement("div");
+            mType.className = "schedule-type";
+            mType.textContent = m.match_type;
+            card.appendChild(mType);
+          }
+
+          grid.appendChild(card);
+        });
+
+        scheduleContentEl.appendChild(grid);
+      }
+
       function renderCards() {
+        const isSports = activeSection === "Sports";
+        sportsSubnavEl.classList.toggle("visible", isSports);
+        renderSportsSchedule();
+
         const filteredAll = digestItems.filter(function (item) {
           const itemSection = normalizeSection(item.category);
           if (itemSection !== activeSection) return false;
+
+          if (isSports) {
+            const sportCat = inferSportCategory(item);
+            if (sportCat !== activeSportSub) return false;
+          }
 
           if (activeLanguage !== "All") {
             const itemLang = inferLanguage(item);
@@ -2346,26 +2648,27 @@
         gridEl.appendChild(fragment);
 
         const count = renderedItems.length;
+        const sectionDisplay = isSports ? activeSection + " • " + activeSportSub : activeSection;
         resultsCountEl.innerHTML = "";
         resultsCountEl.appendChild(document.createTextNode("Showing "));
         const strong = document.createElement("strong");
         strong.textContent = String(count);
         resultsCountEl.appendChild(strong);
         resultsCountEl.appendChild(
-          document.createTextNode(count === 1 ? " story in " + activeSection : " stories in " + activeSection)
+          document.createTextNode(count === 1 ? " story in " + sectionDisplay : " stories in " + sectionDisplay)
         );
 
-        activeSectionLabelEl.textContent = "Section: " + activeSection;
+        activeSectionLabelEl.textContent = "Section: " + sectionDisplay;
 
         if (count === 0) {
-          emptyTitleEl.textContent = "No " + activeSection + " dispatches yet";
+          emptyTitleEl.textContent = "No " + sectionDisplay + " dispatches yet";
           if (activeLanguage !== "All") {
             emptyDescEl.textContent =
-              "No " + activeLanguage + " items found in " + activeSection + ". Switch to All or publish new items to this section.";
+              "No " + activeLanguage + " items found in " + sectionDisplay + ". Switch to All or publish new items to this section.";
             resetBtn.style.display = "inline-block";
           } else {
             emptyDescEl.textContent =
-              "This section is ready for automated updates. Items added with category \"" + activeSection + "\" will appear here.";
+              "This section is ready for automated updates. Items added to \"" + sectionDisplay + "\" will appear here.";
             resetBtn.style.display = "none";
           }
           emptyEl.classList.add("visible");
@@ -2397,9 +2700,25 @@
         renderCards();
       }
 
+      function setSportSub(sportSub) {
+        activeSportSub = sportSub;
+        sportPills.forEach(function (pill) {
+          const isMatch = pill.dataset.sport === sportSub;
+          pill.classList.toggle("active", isMatch);
+          pill.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+        renderCards();
+      }
+
       function applyDigestData(data) {
         if (!data || !Array.isArray(data.items)) return;
         digestItems = data.items;
+        digestSchedules = data.schedules && typeof data.schedules === "object"
+          ? {
+              football: Array.isArray(data.schedules.football) ? data.schedules.football : [],
+              cricket: Array.isArray(data.schedules.cricket) ? data.schedules.cricket : []
+            }
+          : { football: [], cricket: [] };
         if (data.lastUpdated) {
           lastUpdatedEl.textContent = "Updated: " + data.lastUpdated;
         }
@@ -2469,6 +2788,12 @@
       langPills.forEach(function (pill) {
         pill.addEventListener("click", function () {
           setLanguage(pill.dataset.language || "All");
+        });
+      });
+
+      sportPills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          setSportSub(pill.dataset.sport || "Football");
         });
       });
 

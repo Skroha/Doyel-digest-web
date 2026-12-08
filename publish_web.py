@@ -170,6 +170,47 @@ def _resolve_section(raw: Dict[str, Any], link: str) -> str:
     return "News"
 
 
+FOOTBALL_KEYWORDS = (
+    "football", "soccer", "premier league", "champions league", "la liga",
+    "bundesliga", "serie a", "ligue 1", "fifa", "uefa", "world cup", "goal.com",
+    "arsenal", "chelsea", "liverpool", "man utd", "manchester", "barcelona",
+    "real madrid", "messi", "ronaldo", "ফুটবল", "মেসি", "রোনালদো",
+    "প্রিমিয়ার লিগ", "চ্যাম্পিয়নস লিগ", "বাফুফে",
+)
+CRICKET_KEYWORDS = (
+    "cricket", "espncricinfo", "cricbuzz", "test match", "odi", "t20",
+    "ipl", "bpl", "psl", "bbl", "icc", "bcb", "shakib", "tamim", "liton",
+    "virat", "rohit", "wicket", "century", "ক্রিকেট", "বিসিবি", "বিপিএল",
+    "আইপিএল", "টেস্ট", "ওয়ানডে", "টি-টোয়েন্টি", "টি২০", "উইকেট", "সেঞ্চুরি",
+)
+
+
+def _resolve_sport_category(
+    raw: Dict[str, Any], title: str, summary: str, link: str
+) -> str:
+    """Classify a Sports item strictly as Football, Cricket, or Other."""
+    explicit = str(raw.get("sport_category") or "").strip()
+    if explicit in ("Football", "Cricket", "Other"):
+        return explicit
+
+    haystack = f"{title} {summary} {link}".lower()
+    if any(kw in haystack for kw in CRICKET_KEYWORDS):
+        return "Cricket"
+    if any(kw in haystack for kw in FOOTBALL_KEYWORDS):
+        return "Football"
+    return "Other"
+
+
+def _normalize_schedule_entry(raw: Dict[str, Any]) -> Dict[str, str]:
+    """Normalize a match schedule entry with teams, match_type, competition, time_bd."""
+    return {
+        "teams": str(raw.get("teams") or "TBA vs TBA").strip(),
+        "match_type": str(raw.get("match_type") or "International").strip(),
+        "competition": str(raw.get("competition") or "Tournament").strip(),
+        "time_bd": str(raw.get("time_bd") or "TBA").strip(),
+    }
+
+
 def _resolve_language(
     raw: Dict[str, Any], section: str, title: str, summary: str, link: str
 ) -> str:
@@ -291,6 +332,11 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
 
     section = _resolve_section(raw, link)
     language = _resolve_language(raw, section, title, summary, link)
+    sport_category = (
+        _resolve_sport_category(raw, title, summary, link)
+        if section == "Sports"
+        else ""
+    )
 
     if (not full_content or len(full_content) <= len(summary) + 40) and link.startswith(("http://", "https://")):
         scraped = _fetch_article_paragraphs(link)
@@ -307,7 +353,7 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
     if not summary:
         summary = full_content.split("\n\n", 1)[0][:260]
 
-    return {
+    item_dict: Dict[str, str] = {
         "id": item_id,
         "section": section,
         "category": section,
@@ -321,6 +367,9 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
         "url": link,
         "link": link,
     }
+    if sport_category:
+        item_dict["sport_category"] = sport_category
+    return item_dict
 
 
 def _git_publish(repo_dir: Path, commit_message: str = "Update digest") -> bool:
@@ -363,8 +412,9 @@ def publish_digest_items(
     max_items: int = 50,
     auto_push: bool = False,
     commit_message: str = "Auto update digest",
+    schedules: Optional[Dict[str, List[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
-    """Prepend new digest item(s) into index.html, keep latest 50, and optionally push."""
+    """Prepend new digest item(s) and optional schedules into index.html."""
     target_path = Path(html_path).resolve()
     html_content = target_path.read_text(encoding="utf-8")
 
@@ -401,7 +451,7 @@ def publish_digest_items(
             existing_titles.add(raw_title)
         fresh_incoming.append(item)
 
-    if not fresh_incoming:
+    if not fresh_incoming and schedules is None:
         return {
             "status": "skipped",
             "added": 0,
@@ -438,9 +488,24 @@ def publish_digest_items(
     merged_items = filtered_items
     updated_at = _format_timestamp()
 
+    existing_schedules = existing_data.get("schedules")
+    if schedules is not None:
+        final_schedules = {
+            "football": [_normalize_schedule_entry(m) for m in schedules.get("football", [])],
+            "cricket": [_normalize_schedule_entry(m) for m in schedules.get("cricket", [])],
+        }
+    elif isinstance(existing_schedules, dict):
+        final_schedules = {
+            "football": [_normalize_schedule_entry(m) for m in existing_schedules.get("football", [])],
+            "cricket": [_normalize_schedule_entry(m) for m in existing_schedules.get("cricket", [])],
+        }
+    else:
+        final_schedules = {"football": [], "cricket": []}
+
     updated_payload = {
         "lastUpdated": updated_at,
         "items": merged_items,
+        "schedules": final_schedules,
     }
     formatted_json = json.dumps(updated_payload, ensure_ascii=False, indent=2)
     indented_json = "\n" + "\n".join("  " + line for line in formatted_json.splitlines()) + "\n  "
@@ -460,7 +525,7 @@ def publish_digest_items(
     target_path.write_text(new_html, encoding="utf-8")
 
     git_pushed = False
-    if auto_push and normalized_new:
+    if auto_push and (normalized_new or schedules is not None):
         git_pushed = _git_publish(target_path.parent, commit_message=commit_message)
 
     return {
