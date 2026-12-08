@@ -202,12 +202,13 @@ def _resolve_sport_category(
 
 
 def _normalize_schedule_entry(raw: Dict[str, Any]) -> Dict[str, str]:
-    """Normalize a match schedule entry with teams, match_type, competition, time_bd."""
+    """Normalize a match schedule entry with teams, match_type, competition, time_bd, status."""
     return {
         "teams": str(raw.get("teams") or "TBA vs TBA").strip(),
         "match_type": str(raw.get("match_type") or "International").strip(),
         "competition": str(raw.get("competition") or "Tournament").strip(),
-        "time_bd": str(raw.get("time_bd") or "TBA").strip(),
+        "time_bd": str(raw.get("time_bd") or "Time not listed").strip(),
+        "status": str(raw.get("status") or "Scheduled").strip(),
     }
 
 

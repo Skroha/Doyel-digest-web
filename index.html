@@ -581,11 +581,30 @@
       white-space: nowrap;
     }
 
+    .schedule-time-pill.status-live {
+      color: #FDA4AF;
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.36);
+    }
+
+    .schedule-time-pill.status-completed {
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
     .schedule-teams {
       font-size: 0.98rem;
       font-weight: 600;
       color: var(--text-primary);
       line-height: 1.4;
+    }
+
+    .schedule-bd-time {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.35;
     }
 
     .schedule-type {
@@ -2775,20 +2794,37 @@
           mType.className = "schedule-comp";
           mType.textContent = m.match_type || (isFootball ? "Football" : "Cricket");
 
-          const timePill = document.createElement("span");
-          timePill.className = "schedule-time-pill";
           const rawTime = String(m.time_bd || "").trim();
-          timePill.textContent = rawTime || "Time TBA";
+          const rawStatus = String(m.status || "").trim();
+          let statusLabel = rawStatus;
+          if (!statusLabel) {
+            const lowerTime = rawTime.toLowerCase();
+            if (lowerTime === "completed") statusLabel = "Completed";
+            else if (lowerTime === "live") statusLabel = "Live";
+            else statusLabel = "Scheduled";
+          }
+
+          const statusPill = document.createElement("span");
+          statusPill.className = "schedule-time-pill";
+          const lowerStatus = statusLabel.toLowerCase();
+          if (lowerStatus === "live") statusPill.classList.add("status-live");
+          else if (lowerStatus === "completed") statusPill.classList.add("status-completed");
+          statusPill.textContent = statusLabel;
 
           top.appendChild(mType);
-          top.appendChild(timePill);
+          top.appendChild(statusPill);
 
           const teams = document.createElement("div");
           teams.className = "schedule-teams";
           teams.textContent = m.teams || "Matchup TBD";
 
+          const bdTimeLine = document.createElement("div");
+          bdTimeLine.className = "schedule-bd-time";
+          bdTimeLine.textContent = "BD Time: " + (rawTime || "Time not listed");
+
           card.appendChild(top);
           card.appendChild(teams);
+          card.appendChild(bdTimeLine);
 
           grid.appendChild(card);
         });
