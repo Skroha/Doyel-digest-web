@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07090E" />
+  <title>Doyel Digest — Liquid Glass Curated Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-obsidian: #07090E;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-bg-hover: rgba(255, 255, 255, 0.09);
+      --glass-nav-bg: rgba(14, 18, 28, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-hover: rgba(255, 255, 255, 0.26);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      --glass-shadow-hover: 0 28px 54px rgba(0, 0, 0, 0.58), 0 0 32px rgba(37, 99, 235, 0.14);
+      --text-primary: #F8FAFC;
+      --text-secondary: rgba(248, 250, 252, 0.72);
+      --text-muted: rgba(248, 250, 252, 0.48);
+      --radius-card: 24px;
+      --radius-pill: 9999px;
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans Bengali", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* 3 Slow-Drifting Soft Ambient Gradient Orbs */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .orb-blue {
+      width: 560px;
+      height: 560px;
+      top: -12%;
+      left: -8%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0) 72%);
+      animation: drift-one 24s ease-in-out infinite alternate;
+    }
+
+    .orb-violet {
+      width: 600px;
+      height: 600px;
+      top: 14%;
+      right: -12%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.24) 0%, rgba(124, 58, 237, 0) 72%);
+      animation: drift-two 28s ease-in-out infinite alternate;
+    }
+
+    .orb-cyan {
+      width: 520px;
+      height: 520px;
+      bottom: -14%;
+      left: 28%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.2) 0%, rgba(6, 182, 212, 0) 72%);
+      animation: drift-three 32s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift-one {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(90px, 60px, 0) scale(1.08); }
+    }
+
+    @keyframes drift-two {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-85px, 75px, 0) scale(1.1); }
+    }
+
+    @keyframes drift-three {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(65px, -70px, 0) scale(1.06); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 20px 76px;
+    }
+
+    /* Floating Dynamic Glass Pill Header */
+    .navbar-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 42px;
+    }
+
+    .floating-nav {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 12px 8px 18px;
+      background: var(--glass-nav-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(6, 182, 212, 0.3));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      color: #E0F2FE;
+    }
+
+    /* Sliding Segmented Glass Filter Pills */
+    .nav-pills {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-glider {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.38s var(--spring-ease), width 0.38s var(--spring-ease);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .filter-pill {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #34D399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse-ring 2.2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    /* Hero Header & Frosted Search */
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 38px;
+      padding: 4px 4px 0;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.05rem, 4.5vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #FFFFFF 25%, rgba(255, 255, 255, 0.72) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: clamp(0.96rem, 1.45vw, 1.06rem);
+      max-width: 580px;
+      margin: 0 auto 28px;
+    }
+
+    .search-container {
+      position: relative;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 82px 14px 48px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18), var(--glass-shadow), var(--glass-specular);
+    }
+
+    .search-actions {
+      position: absolute;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      transition: background-color 0.2s ease;
+    }
+
+    .clear-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .kbd-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      user-select: none;
+    }
+
+    /* Results Bar */
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 0 6px;
+      color: var(--text-secondary);
+      font-size: 0.87rem;
+    }
+
+    .results-count strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Apple Liquid Glass Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr));
+      gap: 24px;
+    }
+
+    .digest-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      transition:
+        transform 0.35s var(--spring-ease),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease,
+        background-color 0.35s ease;
+      will-change: transform;
+    }
+
+    .digest-card:hover {
+      transform: translateY(-6px);
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-hover);
+      box-shadow: var(--glass-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .cat-sports {
+      color: #6EE7B7;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .cat-ai {
+      color: #67E8F9;
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.28);
+    }
+
+    .cat-daily {
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .cat-default {
+      color: #C4B5FD;
+      background: rgba(124, 58, 237, 0.16);
+      border-color: rgba(124, 58, 237, 0.28);
+    }
+
+    .card-time {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 650;
+      line-height: 1.4;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .card-summary {
+      font-size: 0.92rem;
+      line-height: 1.68;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .source-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .source-link:hover {
+      color: var(--text-primary);
+    }
+
+    .read-more-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--spring-ease);
+    }
+
+    .read-more-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 56px 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      margin-top: 12px;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-bottom: 20px;
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 0.25s ease, transform 0.25s var(--spring-ease);
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Apple Frosted Glass Modal Preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 6, 10, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 600px;
+      padding: 28px;
+      background: rgba(22, 27, 38, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transform: scale(0.94) translateY(10px);
+      transition: transform 0.35s var(--spring-ease);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-close {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(1.06);
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .modal-summary {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+    }
+
+    .modal-source {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .modal-visit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(37, 99, 235, 0.28);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #F8FAFC;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background-color 0.25s ease, transform 0.25s var(--spring-ease);
+    }
+
+    .modal-visit-btn:hover {
+      background: rgba(37, 99, 235, 0.42);
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 58px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 880px) {
+      .floating-nav {
+        flex-wrap: wrap;
+        border-radius: 24px;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .nav-pills {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page-shell {
+        padding: 14px 14px 56px;
+      }
+
+      .navbar-wrap {
+        top: 10px;
+        margin-bottom: 28px;
+      }
+
+      .status-badge {
+        padding: 6px 11px;
+        font-size: 0.72rem;
+      }
+
+      .digest-card {
+        padding: 20px;
+      }
+
+      .modal-panel {
+        padding: 22px;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .search-input {
+        padding-right: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3 Slow-Drifting Soft Ambient Gradient Orbs -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Floating Dynamic Glass Pill Header -->
+    <header class="navbar-wrap">
+      <nav class="floating-nav" aria-label="Primary Navigation">
+        <a href="#top" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z" />
+            </svg>
+          </span>
+          <span>Doyel Digest</span>
+        </a>
+
+        <div class="nav-pills" id="nav-pills" role="tablist" aria-label="Category Filter">
+          <div class="pill-glider" id="pill-glider" aria-hidden="true"></div>
+          <button type="button" class="filter-pill active" data-category="All" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-pill" data-category="Sports" role="tab" aria-selected="false">Sports</button>
+          <button type="button" class="filter-pill" data-category="AI & Tech" role="tab" aria-selected="false">AI &amp; Tech</button>
+          <button type="button" class="filter-pill" data-category="Daily Digest" role="tab" aria-selected="false">Daily Digest</button>
+        </div>
+
+        <div class="status-badge" title="Live digest update status">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="last-updated-label">Updated</span>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="Digest Overview">
+        <div class="hero-eyebrow">Bangla &amp; English • Liquid Glass Feed</div>
+        <h1>Curated Intelligence, Floating in Clarity</h1>
+        <p>
+          Daily Sports, AI &amp; Tech, and essential briefings — crafted with frosted glass surfaces and structured JSON for automated Python updates.
+        </p>
+
+        <div class="search-container">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="Search headlines, Bangla/English summaries, or sources..."
+              aria-label="Search digest cards"
+              autocomplete="off"
+            />
+            <div class="search-actions">
+              <button type="button" id="clear-search" class="clear-btn" aria-label="Clear search">&times;</button>
+              <span class="kbd-hint" aria-hidden="true">/</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-bar">
+        <div class="results-count" id="results-count">Showing <strong>0</strong> stories</div>
+      </div>
+
+      <section class="cards-grid" id="cards-grid" aria-live="polite"></section>
+
+      <div class="empty-state" id="empty-state">
+        <h2>No matching stories found</h2>
+        <p>Try a different keyword or switch back to all categories.</p>
+        <button type="button" class="reset-btn" id="reset-filters">Reset Filters</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Doyel Digest • Standalone &amp; GitHub Pages Ready • Powered by Embedded JSON</p>
+    </footer>
+  </div>
+
+  <!-- Frosted Glass Modal Preview -->
+  <div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span class="category-badge" id="modal-badge">Category</span>
+          <time class="card-time" id="modal-time"></time>
+        </div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close preview">&times;</button>
+      </div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-summary" id="modal-summary"></p>
+      <div class="modal-footer">
+        <span class="modal-source" id="modal-source"></span>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="modal-visit-btn" id="modal-visit-btn">
+          <span>Visit Newspaper</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Source of Truth JSON Data Block for Python AI Agent Auto-Updates -->
+  <script id="digest-data" type="application/json">
+  {
+    "lastUpdated": "Dec 09, 2026 • 01:22 AM",
+    "items": [
+      {
+        "id": "item-1796757732-0",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "কার্যক্রম নিষিদ্ধ আ. লীগের নোয়াখালী জেলা সভাপতি গ্রেফতার",
+        "summary": "ঢাকা: রাজধানীর মোহাম্মদপুর থেকে কার্যক্রম নিষিদ্ধ আওয়ামী লীগের নোয়াখালী জেলা সভাপতি এ এইচ এম খাইরুল আনম চৌধুরী সেলিম (৭৭) ও তার এক সহযোগীকে গ্রেফতার করেছে ঢাকা মেট্রোপলিটন পুলিশের (ডিএমপি) স্পেশাল রেসপন্স ইউনিট (এসআরইউ)।",
+        "source": "সারাবাংলা",
+        "url": "https://sarabangla.net/uncategorized/post-1230984/"
+      },
+      {
+        "id": "item-1796757732-1",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "সিরাজগঞ্জে ইজিবাইক-সিএনজির সংঘর্ষে ছাত্রদল নেতা নিহত",
+        "summary": "নিহত ছাত্রদল নেতা মুন্নাফ হোসেন মুন।",
+        "source": "সারাবাংলা",
+        "url": "https://sarabangla.net/bangladesh/post-1231007/"
+      },
+      {
+        "id": "item-1796757732-2",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "কবুতরকে ‘ড্রোন’ বানানোর দাবি রুশ প্রতিষ্ঠানের, বিজ্ঞান ও নৈতিকতা নিয়ে সংশয়",
+        "summary": "আকাশে উড়ে বেড়ানো কবুতরগুলো আসলে সরকারের নজরদারি ড্রোন—নিছক মজা করে শুরু হওয়া ‘বার্ডস আর নট রিয়েল’ আন্দোলনের মাধ্যমে বছরের পর বছর ধরে এমন অদ্ভুত ধারণা নিয়ে কেবল হাসিঠাট্টাই হয়েছে।",
+        "source": "বিডিনিউজ২৪ বাংলা",
+        "url": "https://bangla.bdnews24.com/world/t7xf6l3wv8"
+      },
+      {
+        "id": "item-1796757732-3",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "ক্রেডিট বা ডেবিট কার্ডে আন্তর্জাতিক লেনদেনে ৩০০ ডলারের সীমা কোথায়?",
+        "summary": "বাংলাদেশে বসেই বিদেশি ওয়েবসাইট থেকে পণ্য কেনা, বিদেশে শিক্ষাপ্রতিষ্ঠানের ফি পরিশোধ কিংবা বিভিন্ন অনলাইন সেবা গ্রহণের ক্ষেত্রে আন্তর্জাতিক ডেবিট বা ক্রেডিট কার্ড ব্যবহার করেন অনেকেই।",
+        "source": "বিবিসি বাংলা",
+        "url": "https://www.bbc.com/bengali/articles/cvj6lpkkky71o"
+      },
+      {
+        "id": "item-1796757732-4",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "৫৫ বছর পর শতাধিক শিশুর কণ্ঠে ফিরছে জোয়ান বায়েজের 'সং অব বাংলাদেশ'",
+        "summary": "একাত্তরে মুক্তিযুদ্ধের সময় বাংলাদেশের মানুষের কষ্টে ব্যথিত হয়েছিলেন মার্কিন সংগীতশিল্পী জোয়ান বায়েজ। ২৫ মার্চের কালরাতের পর পাকিস্তানি বাহিনীর বর্বরতার খবর পৌঁছেছিল তার কাছে।",
+        "source": "বিডিনিউজ২৪ বাংলা",
+        "url": "https://bangla.bdnews24.com/glitz/ey4ht02lg1"
+      },
+      {
+        "id": "item-1796757732-5",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "রশিতে বাঁধা সেই বিড়ালের নতুন ঠিকানা প্রধানমন্ত্রীর বাসভবন",
+        "summary": "ঢাকা: নারায়ণগঞ্জের চিটাগাং রোডে দোকানের সঙ্গে রশি দিয়ে বেঁধে রাখা বিড়ালটি অবশেষে মুক্তি পেয়েছে। প্রধানমন্ত্রী তারেক রহমানের নির্দেশে বাংলাদেশ অ্যানিমেল ওয়েলফেয়ার অ্যাসোসিয়েশন বিড়ালটিকে উদ্ধার করেছে। এখন থেকে বিড়ালটির নতুন ঠিকানা…",
+        "source": "সারাবাংলা",
+        "url": "https://sarabangla.net/uncategorized/post-1230995/"
+      },
+      {
+        "id": "item-1796757732-6",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "ভারতে বিমানের জ্বালানি খরচ ১৭ শতাংশ কমলেও টিকিটের দাম কি কমবে?",
+        "summary": "ভারতে সম্প্রতি বিমানের জ্বালানি তেল বা এভিয়েশন টারবাইন ফুয়েল (এটিএফ) এর দাম চলতি মাসে প্রায় ১৭ শতাংশ কমেছে, বিমান সংস্থাগুলোর কাছে যা নিঃসন্দেহে স্বস্তির খবর। তবে বিমানযাত্রীরা কি তেলের দাম কমার সুবিধা পাবেন?",
+        "source": "বিবিসি বাংলা",
+        "url": "https://www.bbc.com/bengali/articles/cqe87jkz868no"
+      },
+      {
+        "id": "item-1796757732-7",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "আড়াই বছরে শেখ হাসিনা একবারও প্রকাশ্যে এলেন না কেন?",
+        "summary": "গণঅভ্যুত্থানের মুখে ক্ষমতাচ্যুত হয়ে ভারতে আশ্রয় নেওয়ার পর বিভিন্ন সময়ে শোনা গেছে বাংলাদেশে কার্যক্রম নিষিদ্ধ আওয়ামী লীগের সভানেত্রী শেখ হাসিনার অডিও বার্তা, সামনে এসেছে নেতাকর্মীদের সাথে তার আলাপের রেকর্ড; এমনকি যুক্ত হয়েছেন সংবাদ…",
+        "source": "বিবিসি বাংলা",
+        "url": "https://www.bbc.com/bengali/articles/cqn0d8k1y681o"
+      },
+      {
+        "id": "item-1796757732-8",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "ইরানের সামরিক সক্ষমতা পুনর্গঠনে সহায়তা করছেন চীনা বিশেষজ্ঞরা",
+        "summary": "প্রকাশ: ০৯ ডিসেম্বর ২০২৬ | ০১:২০",
+        "source": "সমকাল",
+        "url": "https://samakal.com/international/article/387292/ইরানের-সামরিক-সক্ষমতা-পুনর্গঠনে-সহায়তা-করছেন-চীনা-বিশেষজ্ঞরা"
+      },
+      {
+        "id": "item-1796757732-9",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "কেএনএফের হাতে দুই চালক: ‘টাকা-পয়সা না, আমার তো মানুষটারে দরকার’",
+        "summary": "রাঙামাটির বিলাইছড়ির হাতিছড়া পাড়া সীমান্তে নিরাপত্তা বাহিনীর ওপর পাহাড়ের সশস্ত্র সংগঠন কুকি-চিন ন্যাশনাল ফ্রন্টের (কেএনএফ) হামলার সময় অপহৃত দুই বেসামরিক চালকের অপেক্ষায় দিন কাটছে তাদের পরিবারের। ঘটনার পাঁচ দিন পেরিয়ে গেলেও তাদের…",
+        "source": "বিডিনিউজ২৪ বাংলা",
+        "url": "https://bangla.bdnews24.com/bangladesh/m9pk7kps91"
+      },
+      {
+        "id": "item-1796757732-10",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "বেঁধে রাখা বিড়াল উদ্ধার করিয়ে দত্তক নিলেন প্রধানমন্ত্রী",
+        "summary": "প্রকাশ: ০৮ ডিসেম্বর ২০২৬ | ২৩:৫২ | আপডেট: ০৯ ডিসেম্বর ২০২৬ | ০০:১৫",
+        "source": "সমকাল",
+        "url": "https://samakal.com/bangladesh/article/387288/বেঁধে-রাখা-বিড়াল-উদ্ধার-করিয়ে-দত্তক-নিলেন-প্রধানমন্ত্রী"
+      },
+      {
+        "id": "item-1796757732-11",
+        "category": "News",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "In conversation with Amitav Ghosh: The unbounded Bengal of the Sundarbans, seas and stories",
+        "summary": "Acclaimed Indian novelist Amitav Ghosh’s connection with Bangladesh spans ancestral roots, childhood memories and literary exploration. Speaking to The Daily Star during his recent visit to Dhaka for an international conference hosted by…",
+        "source": "দ্য ডেইলি স্টার",
+        "url": "https://www.thedailystar.net/slow-reads/focus/news/conversation-amitav-ghosh-the-unbounded-bengal-the-sundarbans-seas-and-stories-4354206"
+      },
+      {
+        "id": "item-1796757732-12",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Man United group rules out another protest ahead of Leipzig clash",
+        "summary": "Published : 08 Dec 2026, 08:44 PM",
+        "source": "বিডিনিউজ২৪ স্পোর্ট",
+        "url": "https://bdnews24.com/sport/laayiu6i1x"
+      },
+      {
+        "id": "item-1796757732-13",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Klitschko predicts victory for 'powerhouse' Joshua",
+        "summary": "Wladimir Klitschko has backed Anthony Joshua to beat Tyson Fury in the pair's long-awaited fight in Cardiff.",
+        "source": "BBC Sport",
+        "url": "https://www.bbc.com/sport/boxing/articles/cm5y1r66725no"
+      },
+      {
+        "id": "item-1796757732-14",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Rice signs new long-term Arsenal deal",
+        "summary": "Declan Rice has signed a new long-term deal at Arsenal that will reportedly keep him at the Premier League champions until 2031.",
+        "source": "ঢাকা ট্রিবিউন স্পোর্ট",
+        "url": "https://www.dhakatribune.com/sport/football/427005/rice-signs-new-long-term-arsenal-deal"
+      },
+      {
+        "id": "item-1796757732-15",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Kaya Baysal says Luke Littler is 'entitled to his opinion' after world No 1 questioned teens' decision to represent Turkey",
+        "summary": "Kaya Baysal, 16, responds after being questioned by world No 1 Luke Littler for taking the South-East Europe qualifier route to reach Ally Pally; you can watch the World Championship live on Sky Sports Darts this Friday from 6.30pm",
+        "source": "Sky Sports",
+        "url": "https://www.skysports.com/darts/news/13621499/kaya-baysal-says-luke-littler-is-entitled-to-his-opinion-after-deciding-to-represent-turkey-at-the-world-darts-championship"
+      },
+      {
+        "id": "item-1796757732-16",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Man City charges: The emails that first revealed how club planned to falsify their accounts",
+        "summary": "Man City have been charged with serious breaches of Premier League financial rules; the club deny wrongdoing and are appealing the verdict; the independent commission published their full judgement on Sunday, which includes emails that…",
+        "source": "Sky Sports",
+        "url": "https://www.skysports.com/football/news/13621588/man-city-charges-the-emails-that-first-revealed-how-club-planned-to-falsify-their-accounts"
+      },
+      {
+        "id": "item-1796757732-17",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "'They appreciate how I play': Ariful encouraged by backing from Miller, Moeen and Neesham",
+        "summary": "Right-handed batter Ariful Islam has arrived in South Africa for his maiden T20I call-up carrying a timely boost of belief, not just from his own recent exploits, but from the endorsement of seasoned international T20 stars who liked what…",
+        "source": "দ্য ডেইলি স্টার স্পোর্টস",
+        "url": "https://www.thedailystar.net/sports/cricket/news/they-appreciate-how-i-play-ariful-encouraged-backing-miller-moeen-and-neesham-4355976"
+      },
+      {
+        "id": "item-1796757732-18",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Madrid stumble, Atletico lose 11-goal thriller as Barcelona strengthen title grip",
+        "summary": "Real Madrid stumbled to a 1-1 draw at Athletic Bilbao in La Liga on Sunday, giving rivals Barcelona a comfortable cushion in the title race.",
+        "source": "দ্য ডেইলি স্টার স্পোর্টস",
+        "url": "https://www.thedailystar.net/sports/football/news/madrid-stumble-atletico-lose-11-goal-thriller-barcelona-strengthen-title-grip-4354296"
+      },
+      {
+        "id": "item-1796757732-19",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Perth Scorchers latest Big Bash club to explore privatisation",
+        "summary": "The Big Bash League's most successful franchise, Perth Scorchers, joined three other clubs on Tuesday in exploring possible privatisation, with \"widespread interest\".",
+        "source": "ঢাকা ট্রিবিউন স্পোর্ট",
+        "url": "https://www.dhakatribune.com/sport/cricket/427004/perth-scorchers-latest-big-bash-club-to-explore"
+      },
+      {
+        "id": "item-1796757732-20",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Most East Asian federations back Infantino for reelection as FIFA president",
+        "summary": "Published : 08 Dec 2026, 09:27 PM",
+        "source": "বিডিনিউজ২৪ স্পোর্ট",
+        "url": "https://bdnews24.com/sport/uya3llmxc3"
+      },
+      {
+        "id": "item-1796757732-21",
+        "category": "Sports",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Cummins 'really glad' Bancroft spoke up on sandpaper, not contacted Khawaja",
+        "summary": "Pat Cummins said Tuesday he was \"really glad\" Cameron Bancroft gave his version of the \"Sandpapergate\" scandal but \"a couple\" of the assumptions were wrong, while revealing he is yet to speak with Usman Khawaja.",
+        "source": "ঢাকা ট্রিবিউন স্পোর্ট",
+        "url": "https://www.dhakatribune.com/sport/426998/cummins-really-glad-bancroft-spoke-up-on"
+      },
+      {
+        "id": "item-1796757732-22",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Tarab Municipality Job Circular 2026 ❤️ নতুন নিয়োগ ❤️",
+        "summary": "Tarab Municipality Job Circular 2026 has been published by their authority and can be found through the best job and education info site BD Jobs Careers – bdjobscareers.com .",
+        "source": "BDJobsCareers",
+        "url": "https://bdjobscareers.com/tarab-municipality-job-circular/"
+      },
+      {
+        "id": "item-1796757732-23",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "৩৯৩ পদে চট্টগ্রাম বন্দর কর্তৃপক্ষ নিয়োগ বিজ্ঞপ্তি ২০২৬ CPA Job Circular 2026",
+        "summary": "সরকারি চাকরির প্রত্যাশীদের জন্য সুখবর নিয়ে চট্টগ্রাম বন্দর কর্তৃপক্ষ নিয়োগ বিজ্ঞপ্তি ২০২৬ (CPA Job Circular 2026) আনুষ্ঠানিকভাবে ২৫ অক্টোবর ২০২৬ তারিখে অফিশিয়াল ওয়েবসাইট-এ প্রকাশিত হয়েছে। গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের নৌপরিবহন…",
+        "source": "BDGovtJob",
+        "url": "https://bdgovtjob.net/cpa-job-circular/"
+      },
+      {
+        "id": "item-1796757732-24",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Bangladesh Marie Stopes Healthcare Job Circular 2026.",
+        "summary": "Marie Stopes Bangladesh was established in 1988 in Chittagong following a survey by Marie Stopes International (MSI) which highlighted the need for a high quality family planning service in the region. Recently Marie Stopes Healthcare…",
+        "source": "BDJobsCareers",
+        "url": "https://bdjobscareers.com/bangladesh-marie-stopes-healthcare-job-circular-2016/"
+      },
+      {
+        "id": "item-1796757732-25",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "২৬ পদে বাংলাদেশ প্রাণিসম্পদ গবেষণা ইনস্টিটিউট (BLRI) নিয়োগ বিজ্ঞপ্তি ২০২৬",
+        "summary": "বাংলাদেশ প্রাণিসম্পদ গবেষণা ইনস্টিটিউট নিয়োগ বিজ্ঞপ্তি ২০২৬ (Bangladesh Livestock Research Institute Job Circular 2026) ০৮ ডিসেম্বর ২০২৬ তারিখে দৈনিক প্রতিদিনের সংবাদ পত্রিকায় প্রকাশিত হয়েছে। গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের মৎস্য ও…",
+        "source": "BDGovtJob",
+        "url": "https://bdgovtjob.net/blri-job-circular/"
+      },
+      {
+        "id": "item-1796757732-26",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "American International University-Bangladesh (AIUB) Job Circular 2026 ❤️নতুন নিয়োগ❤️",
+        "summary": "American International University-Bangladesh (AIUB) Job Circular 2026 has been published in the daily newspaper and to get the University of American International Job Circular 2026 all of the information from BD Jobs Careers.",
+        "source": "BDJobsCareers",
+        "url": "https://bdjobscareers.com/american-international-university-bangladesh-job-circular/"
+      },
+      {
+        "id": "item-1796757732-27",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Alimento Limited Job Circular 2026 ❤️ নতুন নিয়োগ ❤️",
+        "summary": "Alimento Limited Job Circular 2026 has been published by their authority and can be found through the best job and education info site BD Jobs Careers – bdjobscareers.com .",
+        "source": "BDJobsCareers",
+        "url": "https://bdjobscareers.com/alimento-limited-job-circular/"
+      },
+      {
+        "id": "item-1796757732-28",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Civil Surgeon Office Job Circular 2026 (All Circular)❤️ নতুন নিয়োগ ❤️",
+        "summary": "Civil Surgeon Office Job Circular 2026 has been published in the daily newspaper and to get the সিভিল সার্জন কার্যালয় Job Circular 2026 all of the information from BD Jobs Careers.",
+        "source": "BDJobsCareers",
+        "url": "https://bdjobscareers.com/civil-surgeon-office-job-circular/"
+      },
+      {
+        "id": "item-1796757732-29",
+        "category": "Jobs",
+        "datetime": "Dec 09, 2026 • 01:22 AM",
+        "title": "Bepari Limited Job Circular 2026 ❤️ নতুন নিয়োগ ❤️",
+        "summary": "Bepari Limited Job Circular 2026 has been published by their authority and can be found through the best job and education info site BD Jobs Careers – bdjobscareers.com .",
+        "source": "BDJobsCareers",
+        "url": "https://bdjobscareers.com/bepari-limited-job-circular/"
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const gridEl = document.getElementById("cards-grid");
+      const emptyEl = document.getElementById("empty-state");
+      const resultsCountEl = document.getElementById("results-count");
+      const lastUpdatedEl = document.getElementById("last-updated-label");
+      const searchInput = document.getElementById("search-input");
+      const clearBtn = document.getElementById("clear-search");
+      const resetBtn = document.getElementById("reset-filters");
+      const navPillsContainer = document.getElementById("nav-pills");
+      const pillGlider = document.getElementById("pill-glider");
+      const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
+
+      // Modal elements
+      const modalEl = document.getElementById("preview-modal");
+      const modalBadge = document.getElementById("modal-badge");
+      const modalTime = document.getElementById("modal-time");
+      const modalTitle = document.getElementById("modal-title");
+      const modalSummary = document.getElementById("modal-summary");
+      const modalSource = document.getElementById("modal-source");
+      const modalVisitBtn = document.getElementById("modal-visit-btn");
+      const modalCloseBtn = document.getElementById("modal-close");
+
+      let digestItems = [];
+      let activeCategory = "All";
+      let searchQuery = "";
+      let lastFocusedEl = null;
+
+      function getCategoryClass(category) {
+        const normalized = String(category || "").toLowerCase();
+        if (normalized === "sports") return "cat-sports";
+        if (normalized.includes("ai") || normalized.includes("tech")) return "cat-ai";
+        if (normalized.includes("daily")) return "cat-daily";
+        return "cat-default";
+      }
+
+      function sanitizeUrl(rawUrl) {
+        try {
+          const parsed = new URL(String(rawUrl || ""), window.location.href);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+          }
+        } catch (_) {
+          // Invalid URL falls back safely
+        }
+        return "#";
+      }
+
+      function updateGlider(activePill) {
+        if (!activePill || !pillGlider) return;
+        pillGlider.style.width = activePill.offsetWidth + "px";
+        pillGlider.style.transform = "translateX(" + activePill.offsetLeft + "px)";
+      }
+
+      function openModal(item) {
+        lastFocusedEl = document.activeElement;
+        modalBadge.className = "category-badge " + getCategoryClass(item.category);
+        modalBadge.textContent = item.category || "Digest";
+        modalTime.textContent = item.datetime || "";
+        modalTitle.textContent = item.title || "Untitled";
+        modalSummary.textContent = item.summary || "";
+        modalSource.textContent = "Source: " + (item.source || "Unknown");
+        modalVisitBtn.href = sanitizeUrl(item.url);
+
+        modalEl.classList.add("open");
+        modalEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        modalEl.classList.remove("open");
+        modalEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+          lastFocusedEl.focus();
+        }
+      }
+
+      function createCardElement(item) {
+        const article = document.createElement("article");
+        article.className = "digest-card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const badge = document.createElement("span");
+        badge.className = "category-badge " + getCategoryClass(item.category);
+        badge.textContent = item.category || "Digest";
+
+        const time = document.createElement("time");
+        time.className = "card-time";
+        time.textContent = item.datetime || "";
+
+        top.appendChild(badge);
+        top.appendChild(time);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("h2");
+        title.className = "card-title";
+        title.textContent = item.title || "Untitled";
+
+        const summary = document.createElement("p");
+        summary.className = "card-summary";
+        summary.textContent = item.summary || "";
+
+        body.appendChild(title);
+        body.appendChild(summary);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        const sourceLink = document.createElement("a");
+        sourceLink.className = "source-link";
+        sourceLink.href = sanitizeUrl(item.url);
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener noreferrer";
+        sourceLink.textContent = (item.source || "Source") + " ↗";
+
+        const readMoreBtn = document.createElement("button");
+        readMoreBtn.type = "button";
+        readMoreBtn.className = "read-more-btn";
+        readMoreBtn.textContent = "Read More";
+        readMoreBtn.addEventListener("click", function () {
+          openModal(item);
+        });
+
+        footer.appendChild(sourceLink);
+        footer.appendChild(readMoreBtn);
+
+        article.appendChild(top);
+        article.appendChild(body);
+        article.appendChild(footer);
+
+        return article;
+      }
+
+      function renderCards() {
+        const query = searchQuery.trim().toLowerCase();
+
+        const filtered = digestItems.filter(function (item) {
+          const matchesCategory =
+            activeCategory === "All" ||
+            String(item.category || "").toLowerCase() === activeCategory.toLowerCase();
+
+          if (!matchesCategory) return false;
+          if (!query) return true;
+
+          const haystack = [
+            item.title,
+            item.summary,
+            item.category,
+            item.source,
+            item.datetime
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          return haystack.includes(query);
+        });
+
+        gridEl.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+        filtered.forEach(function (item) {
+          fragment.appendChild(createCardElement(item));
+        });
+        gridEl.appendChild(fragment);
+
+        const count = filtered.length;
+        resultsCountEl.innerHTML = "";
+        resultsCountEl.appendChild(document.createTextNode("Showing "));
+        const strong = document.createElement("strong");
+        strong.textContent = String(count);
+        resultsCountEl.appendChild(strong);
+        resultsCountEl.appendChild(document.createTextNode(count === 1 ? " story" : " stories"));
+
+        if (count === 0) {
+          emptyEl.classList.add("visible");
+        } else {
+          emptyEl.classList.remove("visible");
+        }
+      }
+
+      function setCategory(category) {
+        activeCategory = category;
+        let activePill = null;
+        filterPills.forEach(function (pill) {
+          const isMatch = pill.dataset.category === category;
+          pill.classList.toggle("active", isMatch);
+          pill.setAttribute("aria-selected", isMatch ? "true" : "false");
+          if (isMatch) activePill = pill;
+        });
+        updateGlider(activePill);
+        renderCards();
+      }
+
+      function applyDigestData(data) {
+        if (!data || !Array.isArray(data.items)) return;
+        digestItems = data.items;
+        if (data.lastUpdated) {
+          lastUpdatedEl.textContent = "Updated: " + data.lastUpdated;
+        }
+        renderCards();
+      }
+
+      function loadEmbeddedData() {
+        const scriptEl = document.getElementById("digest-data");
+        if (!scriptEl) return null;
+        try {
+          return JSON.parse(scriptEl.textContent);
+        } catch (err) {
+          console.error("Failed to parse embedded digest JSON:", err);
+          return null;
+        }
+      }
+
+      async function initData() {
+        const embedded = loadEmbeddedData();
+        if (embedded) {
+          applyDigestData(embedded);
+        }
+
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          try {
+            const response = await fetch("./data.json", { cache: "no-store" });
+            if (response.ok) {
+              const externalData = await response.json();
+              applyDigestData(externalData);
+            }
+          } catch (_) {
+            // Embedded JSON remains active
+          }
+        }
+      }
+
+      // Event Listeners
+      filterPills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          setCategory(pill.dataset.category || "All");
+        });
+      });
+
+      window.addEventListener("resize", function () {
+        const activePill = navPillsContainer.querySelector(".filter-pill.active");
+        updateGlider(activePill);
+      });
+
+      searchInput.addEventListener("input", function (event) {
+        searchQuery = event.target.value;
+        clearBtn.classList.toggle("visible", searchQuery.length > 0);
+        renderCards();
+      });
+
+      clearBtn.addEventListener("click", function () {
+        searchQuery = "";
+        searchInput.value = "";
+        clearBtn.classList.remove("visible");
+        searchInput.focus();
+        renderCards();
+      });
+
+      resetBtn.addEventListener("click", function () {
+        searchQuery = "";
+        searchInput.value = "";
+        clearBtn.classList.remove("visible");
+        setCategory("All");
+      });
+
+      modalCloseBtn.addEventListener("click", closeModal);
+
+      modalEl.addEventListener("click", function (event) {
+        if (event.target === modalEl) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modalEl.classList.contains("open")) {
+          closeModal();
+          return;
+        }
+
+        if (event.key === "/" && document.activeElement !== searchInput && !modalEl.classList.contains("open")) {
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            event.preventDefault();
+            searchInput.focus();
+          }
+        } else if (event.key === "Escape" && document.activeElement === searchInput) {
+          searchQuery = "";
+          searchInput.value = "";
+          clearBtn.classList.remove("visible");
+          searchInput.blur();
+          renderCards();
+        }
+      });
+
+      // Initialize glider position and data
+      requestAnimationFrame(function () {
+        const initialActive = navPillsContainer.querySelector(".filter-pill.active");
+        updateGlider(initialActive);
+      });
+      initData();
+    })();
+  </script>
+</body>
+</html>
