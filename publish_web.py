@@ -2,17 +2,68 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 import json
+from pathlib import Path
 import re
 import subprocess
-from datetime import datetime
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 DEFAULT_HTML_PATH = Path(__file__).resolve().parent / "index.html"
 DIGEST_SCRIPT_PATTERN = re.compile(
     r'(<script\s+id=["\']digest-data["\']\s+type=["\']application/json["\']\s*>)(.*?)(</script>)',
     re.DOTALL | re.IGNORECASE,
+)
+
+VALID_SECTIONS = (
+    "News",
+    "Sports",
+    "Tech & AI",
+    "Crypto Market",
+    "Skill Market Value",
+)
+
+BANGLA_SCRIPT_RE = re.compile(r"[\u0980-\u09FF]")
+
+BD_ENGLISH_DOMAINS = (
+    "thedailystar.net",
+    "dhakatribune.com",
+    "tbsnews.net",
+    "bdnews24.com",
+)
+BANGLA_NEWS_DOMAINS = (
+    "prothomalo.com",
+    "kalerkantho.com",
+    "jugantor.com",
+    "bangla.bdnews24.com",
+)
+SPORTS_URL_HINTS = (
+    "/sports",
+    "/sport",
+    "espncricinfo.com",
+    "espn.com",
+    "bbc.com/sport",
+)
+TECH_DOMAINS = (
+    "techcrunch.com",
+    "theverge.com",
+    "arstechnica.com",
+    "wired.com",
+    "venturebeat.com",
+)
+CRYPTO_DOMAINS = (
+    "coindesk.com",
+    "cointelegraph.com",
+    "coinmarketcap.com",
+    "coingecko.com",
+    "decrypt.co",
+)
+SKILL_DOMAINS = (
+    "weforum.org",
+    "stackoverflow.co",
+    "linkedin.com",
+    "upwork.com",
+    "coursera.org",
 )
 
 
@@ -22,25 +73,86 @@ def _format_timestamp(dt: Optional[datetime] = None) -> str:
     return now.strftime("%b %d, %Y • %I:%M %p")
 
 
+def _resolve_section(raw: Dict[str, Any], link: str) -> str:
+    """Strictly route an item into one of the 5 exact Doyel Digest sections."""
+    explicit = str(raw.get("section") or raw.get("category") or "").strip().lower()
+    link_lower = link.lower()
+
+    if any(hint in link_lower for hint in SPORTS_URL_HINTS):
+        return "Sports"
+    if explicit in ("sports", "sport"):
+        return "Sports"
+
+    if explicit in ("tech & ai", "tech", "ai") or any(d in link_lower for d in TECH_DOMAINS):
+        return "Tech & AI"
+
+    if explicit in ("crypto market", "crypto") or any(d in link_lower for d in CRYPTO_DOMAINS):
+        return "Crypto Market"
+
+    if explicit in ("skill market value", "skills", "skill", "jobs", "job") or any(
+        d in link_lower for d in SKILL_DOMAINS
+    ):
+        return "Skill Market Value"
+
+    return "News"
+
+
+def _resolve_language(
+    raw: Dict[str, Any], section: str, title: str, summary: str, link: str
+) -> str:
+    """Detect Bangla, BD English, or English based on script, domain, and section."""
+    sample_text = f"{title} {summary}"
+    link_lower = link.lower()
+
+    if BANGLA_SCRIPT_RE.search(sample_text):
+        return "Bangla"
+    if "bangla.bdnews24.com" in link_lower or any(
+        d in link_lower for d in ("prothomalo.com", "kalerkantho.com", "jugantor.com")
+    ):
+        return "Bangla"
+
+    if section == "News" and (
+        any(d in link_lower for d in BD_ENGLISH_DOMAINS)
+        or "bangladesh" in sample_text.lower()
+    ):
+        return "BD English"
+
+    explicit_lang = str(raw.get("language") or "").strip()
+    if explicit_lang in ("Bangla", "BD English", "English"):
+        if explicit_lang == "BD English" and section != "News":
+            return "English"
+        return explicit_lang
+
+    return "English"
+
+
 def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
-    """Ensure a digest item has all required fields with safe string values."""
+    """Normalize an item with strict section/language routing and UI compatibility."""
     now = datetime.now()
-    category = str(raw.get("category") or "Daily Digest").strip()
     title = str(raw.get("title") or "Untitled").strip()
     summary = str(raw.get("summary") or "").strip()
+    full_content = str(raw.get("full_content") or summary).strip()
     source = str(raw.get("source") or "Web Source").strip()
-    url = str(raw.get("url") or "#").strip()
-    dt_str = str(raw.get("datetime") or _format_timestamp(now)).strip()
+    link = str(raw.get("link") or raw.get("url") or "#").strip()
+    dt_str = str(raw.get("timestamp") or raw.get("datetime") or _format_timestamp(now)).strip()
     item_id = str(raw.get("id") or f"item-{int(now.timestamp())}-{index}").strip()
+
+    section = _resolve_section(raw, link)
+    language = _resolve_language(raw, section, title, summary, link)
 
     return {
         "id": item_id,
-        "category": category,
+        "section": section,
+        "category": section,
+        "language": language,
+        "timestamp": dt_str,
         "datetime": dt_str,
         "title": title,
         "summary": summary,
+        "full_content": full_content,
         "source": source,
-        "url": url,
+        "url": link,
+        "link": link,
     }
 
 
@@ -85,19 +197,7 @@ def publish_digest_items(
     auto_push: bool = False,
     commit_message: str = "Update digest",
 ) -> Dict[str, Any]:
-    """Prepend new digest item(s) into index.html, keep latest 30, and optionally push.
-
-    Args:
-        new_items: A single item dict or list of item dicts containing
-            category, title, summary, url, and optional datetime/source/id.
-        html_path: Path to index.html.
-        max_items: Maximum number of items to retain (default: 30).
-        auto_push: If True, run git add/commit/push inside try/except.
-        commit_message: Git commit message when auto_push is True.
-
-    Returns:
-        Dict with updated item count, lastUpdated timestamp, and git_pushed status.
-    """
+    """Prepend new digest item(s) into index.html, keep latest 30, and optionally push."""
     target_path = Path(html_path).resolve()
     html_content = target_path.read_text(encoding="utf-8")
 
