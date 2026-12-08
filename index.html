@@ -506,6 +506,13 @@
       --card-glow: rgba(56, 189, 248, 0.22);
     }
 
+    .card-jobs {
+      --card-accent: rgba(59, 130, 246, 0.58);
+      --card-accent-bright: rgba(52, 211, 153, 0.78);
+      --card-tint: rgba(59, 130, 246, 0.15);
+      --card-glow: rgba(52, 211, 153, 0.22);
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -562,6 +569,12 @@
       color: #FDA4AF;
       background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(56, 189, 248, 0.18));
       border-color: rgba(251, 113, 133, 0.38);
+    }
+
+    .cat-jobs {
+      color: #A7F3D0;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(52, 211, 153, 0.2));
+      border-color: rgba(96, 165, 250, 0.4);
     }
 
     .lang-badge {
@@ -808,8 +821,15 @@
       font-size: 1.02rem;
       line-height: 1.82;
       color: var(--text-secondary);
-      white-space: pre-line;
       margin-bottom: 26px;
+    }
+
+    .modal-body p {
+      margin-bottom: 14px;
+    }
+
+    .modal-body p:last-child {
+      margin-bottom: 0;
     }
 
     .modal-footer {
@@ -944,6 +964,7 @@
           <button type="button" class="filter-pill" data-section="Tech & AI" role="tab" aria-selected="false">Tech &amp; AI</button>
           <button type="button" class="filter-pill" data-section="Crypto Market" role="tab" aria-selected="false">Crypto Market</button>
           <button type="button" class="filter-pill" data-section="Skill Market Value" role="tab" aria-selected="false">Skill Market Value</button>
+          <button type="button" class="filter-pill" data-section="Jobs" role="tab" aria-selected="false">Jobs</button>
         </div>
 
         <div class="status-badge" title="Live digest update status">
@@ -959,7 +980,7 @@
         <div class="editorial-kicker">The Doyel Chronicle • Digital Edition</div>
         <h1>Curated Intelligence, <em>Floating in Clarity</em></h1>
         <p class="editorial-subtitle">
-          Bilingual dispatches across News, Sports, Tech &amp; AI, Crypto Market, and Skill Market Value — presented in an Apple-inspired frosted glass reading room.
+          Bilingual dispatches across News, Sports, Tech &amp; AI, Crypto Market, Skill Market Value, and Jobs — presented in an Apple-inspired frosted glass reading room.
         </p>
         <div class="editorial-rule">
           <span id="active-section-label">Section: News</span>
@@ -1494,6 +1515,7 @@
         if (val === "tech & ai" || val === "ai & tech") return "Tech & AI";
         if (val === "crypto market" || val === "crypto") return "Crypto Market";
         if (val === "skill market value" || val === "skills") return "Skill Market Value";
+        if (val === "jobs" || val === "job") return "Jobs";
         return String(rawCategory || "News").trim() || "News";
       }
 
@@ -1522,6 +1544,8 @@
             return "cat-crypto";
           case "Skill Market Value":
             return "cat-skill";
+          case "Jobs":
+            return "cat-jobs";
           default:
             return "cat-news";
         }
@@ -1539,6 +1563,8 @@
             return "card-crypto";
           case "Skill Market Value":
             return "card-skill";
+          case "Jobs":
+            return "card-jobs";
           default:
             return "card-news";
         }
@@ -1572,7 +1598,23 @@
         modalLangBadge.textContent = langName;
         modalTime.textContent = item.datetime || "";
         modalTitle.textContent = item.title || "Untitled";
-        modalBody.textContent = item.full_content || item.content || item.summary || "";
+        const rawText = String(item.full_content || item.content || item.summary || "").trim();
+        const paragraphs = rawText
+          .split(/\n{2,}|\r?\n/)
+          .map(function (p) { return p.trim(); })
+          .filter(Boolean);
+        modalBody.innerHTML = "";
+        if (paragraphs.length === 0) {
+          const p = document.createElement("p");
+          p.textContent = "No additional details available.";
+          modalBody.appendChild(p);
+        } else {
+          paragraphs.forEach(function (para) {
+            const p = document.createElement("p");
+            p.textContent = para;
+            modalBody.appendChild(p);
+          });
+        }
         modalSource.textContent = "Source: " + (item.source || "Unknown");
 
         const safeHref = sanitizeUrl(item.url);

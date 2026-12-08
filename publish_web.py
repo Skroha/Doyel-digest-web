@@ -21,6 +21,7 @@ VALID_SECTIONS = (
     "Tech & AI",
     "Crypto Market",
     "Skill Market Value",
+    "Jobs",
 )
 
 BANGLA_SCRIPT_RE = re.compile(r"[\u0980-\u09FF]")
@@ -30,19 +31,27 @@ BD_ENGLISH_DOMAINS = (
     "dhakatribune.com",
     "tbsnews.net",
     "bdnews24.com",
+    "newagebd.net",
+    "thefinancialexpress.com.bd",
 )
 BANGLA_NEWS_DOMAINS = (
     "prothomalo.com",
+    "dhakapost.com",
     "kalerkantho.com",
     "jugantor.com",
     "bangla.bdnews24.com",
+    "samakal.com",
+    "ittefaq.com.bd",
 )
 SPORTS_URL_HINTS = (
     "/sports",
     "/sport",
     "espncricinfo.com",
+    "cricbuzz.com",
     "espn.com",
     "bbc.com/sport",
+    "goal.com",
+    "skysports.com",
 )
 TECH_DOMAINS = (
     "techcrunch.com",
@@ -50,6 +59,9 @@ TECH_DOMAINS = (
     "arstechnica.com",
     "wired.com",
     "venturebeat.com",
+    "technologyreview.com",
+    "zdnet.com",
+    "huggingface.co",
 )
 CRYPTO_DOMAINS = (
     "coindesk.com",
@@ -60,17 +72,46 @@ CRYPTO_DOMAINS = (
     "bitcoinmagazine.com",
     "theblock.co",
     "dlnews.com",
+    "cryptoslate.com",
+    "beincrypto.com",
 )
 SKILL_DOMAINS = (
     "weforum.org",
     "stackoverflow.co",
-    "linkedin.com",
+    "linkedin.com/pulse",
     "upwork.com",
     "coursera.org",
     "hbr.org",
     "github.blog",
-    "glassdoor.com",
+    "glassdoor.com/blog",
+    "roadmap.sh",
+    "levels.fyi",
 )
+JOB_URL_HINTS = (
+    "bdjobs.com",
+    "linkedin.com/jobs",
+    "wellfound.com/jobs",
+    "weworkremotely.com",
+    "remoteok.com",
+    "glassdoor.com/job",
+    "bdjobscareers.com",
+    "bdgovtjob.net",
+    "/jobs",
+    "/chakri",
+    "/job-seek",
+)
+
+
+OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_MODEL = "qwen3:8b"
+REQUEST_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/125.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "bn,en-US;q=0.9,en;q=0.8",
+}
 
 
 def _format_timestamp(dt: Optional[datetime] = None) -> str:
@@ -80,14 +121,15 @@ def _format_timestamp(dt: Optional[datetime] = None) -> str:
 
 
 def _resolve_section(raw: Dict[str, Any], link: str) -> str:
-    """Strictly route an item into one of the 5 exact Doyel Digest sections."""
+    """Strictly route an item into one of the 6 exact Doyel Digest sections."""
     explicit = str(raw.get("section") or raw.get("category") or "").strip().lower()
     link_lower = link.lower()
 
-    if any(hint in link_lower for hint in SPORTS_URL_HINTS):
+    if any(hint in link_lower for hint in SPORTS_URL_HINTS) or explicit in ("sports", "sport"):
         return "Sports"
-    if explicit in ("sports", "sport"):
-        return "Sports"
+
+    if any(hint in link_lower for hint in JOB_URL_HINTS) or explicit in ("jobs", "job"):
+        return "Jobs"
 
     if explicit in ("tech & ai", "tech", "ai") or any(d in link_lower for d in TECH_DOMAINS):
         return "Tech & AI"
@@ -95,7 +137,7 @@ def _resolve_section(raw: Dict[str, Any], link: str) -> str:
     if explicit in ("crypto market", "crypto") or any(d in link_lower for d in CRYPTO_DOMAINS):
         return "Crypto Market"
 
-    if explicit in ("skill market value", "skills", "skill", "jobs", "job") or any(
+    if explicit in ("skill market value", "skills", "skill") or any(
         d in link_lower for d in SKILL_DOMAINS
     ):
         return "Skill Market Value"
@@ -113,9 +155,12 @@ def _resolve_language(
     if BANGLA_SCRIPT_RE.search(sample_text):
         return "Bangla"
     if "bangla.bdnews24.com" in link_lower or any(
-        d in link_lower for d in ("prothomalo.com", "kalerkantho.com", "jugantor.com")
+        d in link_lower for d in ("prothomalo.com", "dhakapost.com", "kalerkantho.com", "jugantor.com", "samakal.com", "ittefaq.com.bd")
     ):
         return "Bangla"
+
+    if section == "Jobs" and "bdjobs.com" in link_lower:
+        return "BD English"
 
     if section == "News" and (
         any(d in link_lower for d in BD_ENGLISH_DOMAINS)
@@ -125,24 +170,95 @@ def _resolve_language(
 
     explicit_lang = str(raw.get("language") or "").strip()
     if explicit_lang in ("Bangla", "BD English", "English"):
-        if explicit_lang == "BD English" and section != "News":
+        if explicit_lang == "BD English" and section not in ("News", "Jobs"):
             return "English"
         return explicit_lang
 
     return "English"
 
 
+def _fetch_article_paragraphs(link: str, timeout: int = 8) -> str:
+    """Safely fetch an article page and extract clean main <p> paragraphs."""
+    if not link or not link.startswith(("http://", "https://")):
+        return ""
+    try:
+        import requests
+        from bs4 import BeautifulSoup
+
+        resp = requests.get(link, headers=REQUEST_HEADERS, timeout=timeout)
+        resp.raise_for_status()
+        resp.encoding = resp.apparent_encoding or "utf-8"
+        soup = BeautifulSoup(resp.text, "html.parser")
+
+        container = soup.select_one("article") or soup.select_one("main") or soup
+        for bad in container.select(
+            "script, style, noscript, nav, header, footer, aside, figure, figcaption, "
+            "[class*='related'], [class*='advertisement'], [class*='ad-'], [class*='promo']"
+        ):
+            bad.decompose()
+
+        paragraphs: List[str] = []
+        seen = set()
+        for p in container.find_all("p"):
+            text = " ".join(p.get_text(" ", strip=True).split())
+            if len(text) < 30 or text in seen:
+                continue
+            seen.add(text)
+            paragraphs.append(text)
+        return "\n\n".join(paragraphs)
+    except Exception:
+        return ""
+
+
+def _enrich_with_ollama(
+    title: str,
+    summary: str,
+    section: str,
+    source: str,
+    language: str,
+    timeout: int = 25,
+) -> str:
+    """Build a structured multi-paragraph breakdown from available context via Ollama."""
+    try:
+        import requests
+
+        lang_instruction = (
+            "Write in clean, natural Bengali."
+            if language == "Bangla"
+            else "Write in clear, concise English."
+        )
+        prompt = (
+            f"Create a structured 2-3 paragraph news breakdown using ONLY the facts below. "
+            f"Do NOT invent new facts, numbers, or quotes. {lang_instruction}\n\n"
+            f"Section: {section}\nSource: {source}\nTitle: {title}\nContext: {summary}"
+        )
+        resp = requests.post(
+            OLLAMA_URL,
+            json={
+                "model": OLLAMA_MODEL,
+                "prompt": prompt,
+                "stream": False,
+                "think": False,
+                "options": {"temperature": 0.2, "num_ctx": 2048, "num_predict": 450},
+            },
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        raw_text = resp.json().get("response", "")
+        cleaned = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL | re.IGNORECASE)
+        cleaned = re.sub(r"<think>.*$", "", cleaned, flags=re.DOTALL | re.IGNORECASE).strip()
+        return cleaned
+    except Exception:
+        return ""
+
+
 def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
-    """Normalize an item with strict section/language routing and UI compatibility."""
+    """Normalize an item with strict section/language routing and full_content."""
     now = datetime.now()
     title = str(raw.get("title") or "Untitled").strip()
     summary = str(raw.get("summary") or "").strip()
     raw_full = raw.get("full_content")
     full_content = str(raw_full).strip() if raw_full is not None else ""
-    if not full_content:
-        full_content = summary or title
-    if not summary:
-        summary = full_content[:240]
     source = str(raw.get("source") or "Web Source").strip()
     link = str(raw.get("link") or raw.get("url") or "#").strip()
     dt_str = str(raw.get("timestamp") or raw.get("datetime") or _format_timestamp(now)).strip()
@@ -150,6 +266,21 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
 
     section = _resolve_section(raw, link)
     language = _resolve_language(raw, section, title, summary, link)
+
+    if (not full_content or len(full_content) <= len(summary) + 40) and link.startswith(("http://", "https://")):
+        scraped = _fetch_article_paragraphs(link)
+        if len(scraped) > len(full_content):
+            full_content = scraped
+
+    if not full_content or len(full_content) < 220:
+        enriched = _enrich_with_ollama(title, summary or title, section, source, language)
+        if enriched and len(enriched) > len(full_content):
+            full_content = enriched
+
+    if not full_content:
+        full_content = summary or title
+    if not summary:
+        summary = full_content.split("\n\n", 1)[0][:260]
 
     return {
         "id": item_id,
@@ -204,11 +335,11 @@ def _git_publish(repo_dir: Path, commit_message: str = "Update digest") -> bool:
 def publish_digest_items(
     new_items: Union[Dict[str, Any], List[Dict[str, Any]]],
     html_path: Union[str, Path] = DEFAULT_HTML_PATH,
-    max_items: int = 30,
+    max_items: int = 50,
     auto_push: bool = False,
-    commit_message: str = "Update digest",
+    commit_message: str = "Auto update digest",
 ) -> Dict[str, Any]:
-    """Prepend new digest item(s) into index.html, keep latest 30, and optionally push."""
+    """Prepend new digest item(s) into index.html, keep latest 50, and optionally push."""
     target_path = Path(html_path).resolve()
     html_content = target_path.read_text(encoding="utf-8")
 
