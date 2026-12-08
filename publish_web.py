@@ -376,7 +376,41 @@ def publish_digest_items(
     existing_items: List[Dict[str, Any]] = list(existing_data.get("items", []))
 
     incoming_list = [new_items] if isinstance(new_items, dict) else list(new_items)
-    normalized_new = [_normalize_item(item, idx) for idx, item in enumerate(incoming_list)]
+    existing_links = {
+        str(it.get("link") or it.get("url") or "").strip().lower()
+        for it in existing_items
+        if (it.get("link") or it.get("url")) not in (None, "", "#")
+    }
+    existing_titles = {
+        str(it.get("title") or "").strip().lower()
+        for it in existing_items
+        if it.get("title")
+    }
+
+    fresh_incoming: List[Dict[str, Any]] = []
+    for item in incoming_list:
+        raw_link = str(item.get("link") or item.get("url") or "").strip().lower()
+        raw_title = str(item.get("title") or "").strip().lower()
+        if (raw_link and raw_link != "#" and raw_link in existing_links) or (
+            raw_title and raw_title in existing_titles
+        ):
+            continue
+        if raw_link and raw_link != "#":
+            existing_links.add(raw_link)
+        if raw_title:
+            existing_titles.add(raw_title)
+        fresh_incoming.append(item)
+
+    if not fresh_incoming:
+        return {
+            "status": "skipped",
+            "added": 0,
+            "count": len(existing_items),
+            "lastUpdated": str(existing_data.get("lastUpdated") or ""),
+            "git_pushed": False,
+        }
+
+    normalized_new = [_normalize_item(item, idx) for idx, item in enumerate(fresh_incoming)]
 
     merged_raw = normalized_new + existing_items
     filtered_items: List[Dict[str, Any]] = []
@@ -416,14 +450,22 @@ def publish_digest_items(
         html_content,
         count=1,
     )
+    new_html = re.sub(
+        r'(<span\s+id=["\']last-updated-label["\']\s*>)(.*?)(</span>)',
+        lambda m: f"{m.group(1)}Updated: {updated_at}{m.group(3)}",
+        new_html,
+        count=1,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
     target_path.write_text(new_html, encoding="utf-8")
 
     git_pushed = False
-    if auto_push:
+    if auto_push and normalized_new:
         git_pushed = _git_publish(target_path.parent, commit_message=commit_message)
 
     return {
         "status": "ok",
+        "added": len(normalized_new),
         "count": len(merged_items),
         "lastUpdated": updated_at,
         "git_pushed": git_pushed,

@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#07090E" />
-  <title>Doyel Digest — Editorial Liquid Glass Edition</title>
+  <title>The Rohan Brief</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -30,6 +30,7 @@
       --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans Bengali", sans-serif;
       --font-serif: "Newsreader", Georgia, "Times New Roman", "Noto Sans Bengali", serif;
+      --font-masthead: "Playfair Display", "Newsreader", Georgia, "Times New Roman", serif;
     }
 
     *, *::before, *::after {
@@ -132,14 +133,43 @@
       padding: 20px 20px 64px;
     }
 
-    /* Floating Dynamic Glass Pill Header */
+    /* Top Centered Masthead */
+    .top-masthead {
+      text-align: center;
+      padding: 8px 12px 18px;
+    }
+
+    .masthead-title {
+      display: inline-block;
+      font-family: var(--font-masthead);
+      font-size: clamp(2.45rem, 5.6vw, 4.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      text-decoration: none;
+      background: linear-gradient(120deg, #FFFFFF 8%, #7DD3FC 36%, #C4B5FD 66%, #6EE7B7 94%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 26px rgba(56, 189, 248, 0.22));
+    }
+
+    .masthead-divider {
+      width: 140px;
+      height: 2px;
+      margin: 12px auto 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.65), rgba(196, 181, 253, 0.65), transparent);
+    }
+
+    /* Floating Dynamic Glass Pill Category Bar */
     .navbar-wrap {
       position: sticky;
-      top: 16px;
+      top: 14px;
       z-index: 50;
       display: flex;
       justify-content: center;
-      margin-bottom: 34px;
+      margin-bottom: 14px;
     }
 
     .floating-nav {
@@ -147,8 +177,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 8px 12px 8px 18px;
+      gap: 12px;
+      padding: 8px 12px;
       background: var(--glass-nav-bg);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -274,9 +304,9 @@
 
     /* Editorial Newspaper Hero inside Floating Glass */
     .editorial-hero {
-      max-width: 920px;
-      margin: 0 auto 28px;
-      padding: 34px 32px 30px;
+      max-width: 960px;
+      margin: 0 auto 26px;
+      padding: 28px 32px 26px;
       text-align: center;
       background: var(--glass-bg);
       backdrop-filter: blur(24px) saturate(180%);
@@ -291,9 +321,9 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       color: var(--text-muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
@@ -307,17 +337,17 @@
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
     }
 
-    .editorial-hero h1 {
+    .editorial-hero h2 {
       font-family: var(--font-serif);
-      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
       font-weight: 600;
       letter-spacing: -0.025em;
-      line-height: 1.12;
-      margin-bottom: 14px;
+      line-height: 1.14;
+      margin-bottom: 12px;
       color: #F8FAFC;
     }
 
-    .editorial-hero h1 em {
+    .editorial-hero h2 em {
       font-style: italic;
       font-weight: 500;
       color: rgba(224, 242, 254, 0.92);
@@ -325,10 +355,10 @@
 
     .editorial-subtitle {
       color: var(--text-secondary);
-      font-size: clamp(0.95rem, 1.4vw, 1.04rem);
-      max-width: 640px;
-      margin: 0 auto 20px;
-      line-height: 1.65;
+      font-size: clamp(0.9rem, 1.3vw, 0.99rem);
+      max-width: 720px;
+      margin: 0 auto 18px;
+      line-height: 1.55;
     }
 
     .editorial-rule {
@@ -970,19 +1000,16 @@
     <div class="orb orb-cyan"></div>
   </div>
 
-  <div class="page-shell">
-    <!-- Floating Dynamic Glass Pill Header -->
+  <div class="page-shell" id="top">
+    <!-- Top Centered Newspaper Masthead -->
+    <div class="top-masthead">
+      <a href="#top" class="masthead-title">The Rohan Brief</a>
+      <div class="masthead-divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- Floating Dynamic Glass Pill Category Bar -->
     <header class="navbar-wrap">
       <nav class="floating-nav" aria-label="Primary Sections">
-        <a href="#top" class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z" />
-            </svg>
-          </span>
-          <span>Doyel Digest</span>
-        </a>
-
         <div class="nav-pills" id="nav-pills" role="tablist" aria-label="Section Navigation">
           <div class="pill-glider" id="pill-glider" aria-hidden="true"></div>
           <button type="button" class="filter-pill active" data-section="News" role="tab" aria-selected="true">News</button>
@@ -1002,13 +1029,25 @@
       </nav>
     </header>
 
-    <main id="top">
-      <!-- Editorial Newspaper Hero -->
+    <!-- Language & Edition Filter Pills -->
+    <div class="controls-bar">
+      <div class="lang-pills" role="tablist" aria-label="Language and Edition Filter">
+        <button type="button" class="lang-pill active" data-language="All" role="tab" aria-selected="true">All</button>
+        <button type="button" class="lang-pill" data-language="Bangla" role="tab" aria-selected="false">Bangla News</button>
+        <button type="button" class="lang-pill" data-language="BD English" role="tab" aria-selected="false">BD English News</button>
+        <button type="button" class="lang-pill" data-language="English" role="tab" aria-selected="false">Global English</button>
+      </div>
+
+      <div class="results-count" id="results-count">Showing <strong>0</strong> stories</div>
+    </div>
+
+    <main>
+      <!-- Editorial Newspaper Hero Below Categories -->
       <section class="editorial-hero" aria-label="Editorial Masthead">
-        <div class="editorial-kicker">The Doyel Chronicle • Digital Edition</div>
-        <h1>Curated Intelligence, <em>Floating in Clarity</em></h1>
+        <div class="editorial-kicker">The Rohan Brief • Digital Edition</div>
+        <h2>Curated Intelligence, <em>Floating in Clarity</em></h2>
         <p class="editorial-subtitle">
-          Bilingual dispatches across News, Sports, Tech &amp; AI, Crypto Market, Skill Market Value, Jobs, Tech Articles, and Research Papers — presented in an Apple-inspired frosted glass reading room.
+          Bilingual news, tech, markets, and research in one clean feed — built by SK Tamgid Rohan.
         </p>
         <div class="editorial-rule">
           <span id="active-section-label">Section: News</span>
@@ -1016,18 +1055,6 @@
           <span>Bangla &amp; English Editions</span>
         </div>
       </section>
-
-      <!-- Language Filter Pills & Count -->
-      <div class="controls-bar">
-        <div class="lang-pills" role="tablist" aria-label="Language and Edition Filter">
-          <button type="button" class="lang-pill active" data-language="All" role="tab" aria-selected="true">All</button>
-          <button type="button" class="lang-pill" data-language="Bangla" role="tab" aria-selected="false">Bangla News</button>
-          <button type="button" class="lang-pill" data-language="BD English" role="tab" aria-selected="false">BD English News</button>
-          <button type="button" class="lang-pill" data-language="English" role="tab" aria-selected="false">Global English</button>
-        </div>
-
-        <div class="results-count" id="results-count">Showing <strong>0</strong> stories</div>
-      </div>
 
       <!-- Cards Grid -->
       <section class="cards-grid" id="cards-grid" aria-live="polite"></section>
