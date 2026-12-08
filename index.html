@@ -1234,7 +1234,7 @@
       <!-- Today's Sports Schedule Block (BD Time) -->
       <section class="schedule-block" id="sports-schedule-block" aria-live="polite">
         <div class="schedule-header">
-          <h3 class="schedule-title" id="schedule-title">Today's Football Schedule (BD Time)</h3>
+          <h3 class="schedule-title" id="schedule-title">Today's Football Matches (BD Time)</h3>
           <span class="schedule-tz-badge">BST • GMT+6</span>
         </div>
         <div id="schedule-content"></div>
@@ -2739,8 +2739,8 @@
         scheduleBlockEl.classList.add("visible");
         const isFootball = activeSportSub === "Football";
         scheduleTitleEl.textContent = isFootball
-          ? "Today's Football Schedule (BD Time)"
-          : "Today's Cricket Schedule (BD Time)";
+          ? "Today's Football Matches (BD Time)"
+          : "Today's Cricket Matches (BD Time)";
 
         const matches = isFootball
           ? (Array.isArray(digestSchedules.football) ? digestSchedules.football : [])
@@ -2750,7 +2750,7 @@
         if (matches.length === 0) {
           const emptyMsg = document.createElement("div");
           emptyMsg.className = "schedule-empty";
-          emptyMsg.textContent = "No matches scheduled in BD time today";
+          emptyMsg.textContent = "No match today";
           scheduleContentEl.appendChild(emptyMsg);
           return;
         }
@@ -2765,15 +2765,16 @@
           const top = document.createElement("div");
           top.className = "schedule-item-top";
 
-          const comp = document.createElement("span");
-          comp.className = "schedule-comp";
-          comp.textContent = m.competition || (isFootball ? "Football" : "Cricket");
+          const mType = document.createElement("span");
+          mType.className = "schedule-comp";
+          mType.textContent = m.match_type || (isFootball ? "Football" : "Cricket");
 
           const timePill = document.createElement("span");
           timePill.className = "schedule-time-pill";
-          timePill.textContent = m.time_bd || "TBD (BD Time)";
+          const rawTime = String(m.time_bd || "").trim();
+          timePill.textContent = rawTime || "Time TBA";
 
-          top.appendChild(comp);
+          top.appendChild(mType);
           top.appendChild(timePill);
 
           const teams = document.createElement("div");
@@ -2782,13 +2783,6 @@
 
           card.appendChild(top);
           card.appendChild(teams);
-
-          if (m.match_type) {
-            const mType = document.createElement("div");
-            mType.className = "schedule-type";
-            mType.textContent = m.match_type;
-            card.appendChild(mType);
-          }
 
           grid.appendChild(card);
         });
