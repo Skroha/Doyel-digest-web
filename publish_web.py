@@ -57,6 +57,9 @@ CRYPTO_DOMAINS = (
     "coinmarketcap.com",
     "coingecko.com",
     "decrypt.co",
+    "bitcoinmagazine.com",
+    "theblock.co",
+    "dlnews.com",
 )
 SKILL_DOMAINS = (
     "weforum.org",
@@ -64,6 +67,9 @@ SKILL_DOMAINS = (
     "linkedin.com",
     "upwork.com",
     "coursera.org",
+    "hbr.org",
+    "github.blog",
+    "glassdoor.com",
 )
 
 
@@ -131,7 +137,12 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
     now = datetime.now()
     title = str(raw.get("title") or "Untitled").strip()
     summary = str(raw.get("summary") or "").strip()
-    full_content = str(raw.get("full_content") or summary).strip()
+    raw_full = raw.get("full_content")
+    full_content = str(raw_full).strip() if raw_full is not None else ""
+    if not full_content:
+        full_content = summary or title
+    if not summary:
+        summary = full_content[:240]
     source = str(raw.get("source") or "Web Source").strip()
     link = str(raw.get("link") or raw.get("url") or "#").strip()
     dt_str = str(raw.get("timestamp") or raw.get("datetime") or _format_timestamp(now)).strip()
