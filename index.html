@@ -168,7 +168,9 @@
       top: 14px;
       z-index: 50;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
@@ -177,7 +179,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 8px 12px;
       background: var(--glass-nav-bg);
       backdrop-filter: blur(24px) saturate(180%);
@@ -185,6 +187,190 @@
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-pill);
       box-shadow: var(--glass-shadow), var(--glass-specular);
+    }
+
+    .nav-right-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .search-toggle-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--spring-ease);
+    }
+
+    .search-toggle-btn:hover,
+    .search-toggle-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(125, 211, 252, 0.42);
+      transform: translateY(-1px);
+    }
+
+    /* Expandable Frosted Search Drawer & Live Headline Suggestions */
+    .nav-search-drawer {
+      width: 100%;
+      max-width: 680px;
+      display: none;
+      position: relative;
+    }
+
+    .nav-search-drawer.open {
+      display: block;
+      animation: drawer-in 0.25s var(--spring-ease);
+    }
+
+    @keyframes drawer-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .nav-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-search-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .nav-search-input {
+      width: 100%;
+      padding: 12px 44px 12px 44px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(14, 18, 28, 0.82);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .nav-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .nav-search-input:focus {
+      border-color: rgba(125, 211, 252, 0.5);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16), var(--glass-shadow), var(--glass-specular);
+    }
+
+    .nav-search-clear {
+      position: absolute;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-search-clear.visible {
+      display: inline-flex;
+    }
+
+    .nav-search-clear:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .search-suggestions {
+      display: none;
+      margin-top: 8px;
+      padding: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      border-radius: 20px;
+      background: rgba(16, 21, 32, 0.88);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .search-suggestions.visible {
+      display: block;
+    }
+
+    .suggestion-item {
+      width: 100%;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item:focus-visible {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+
+    .suggestion-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .suggestion-meta {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #7DD3FC;
+      letter-spacing: 0.02em;
+    }
+
+    .suggestion-empty {
+      padding: 14px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
     }
 
     .brand {
@@ -1193,7 +1379,7 @@
     </div>
 
     <!-- Floating Dynamic Glass Pill Category Bar -->
-    <header class="navbar-wrap">
+    <header class="navbar-wrap" id="navbar-wrap">
       <nav class="floating-nav" aria-label="Primary Sections">
         <div class="nav-pills" id="nav-pills" role="tablist" aria-label="Section Navigation">
           <div class="pill-glider" id="pill-glider" aria-hidden="true"></div>
@@ -1207,11 +1393,49 @@
           <button type="button" class="filter-pill" data-section="Research Papers" role="tab" aria-selected="false">Research Papers</button>
         </div>
 
-        <div class="status-badge" title="Live digest update status">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="last-updated-label">Updated: Dec 09, 2026 • 04:37 AM</span>
+        <div class="nav-right-actions">
+          <button
+            type="button"
+            class="search-toggle-btn"
+            id="search-toggle-btn"
+            aria-expanded="false"
+            aria-controls="nav-search-drawer"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Search</span>
+          </button>
+
+          <div class="status-badge" title="Live digest update status">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="last-updated-label">Updated: Dec 09, 2026 • 04:37 AM</span>
+          </div>
         </div>
       </nav>
+
+      <!-- Expandable Search Input & Live Headline Suggestions -->
+      <div class="nav-search-drawer" id="nav-search-drawer">
+        <div class="nav-search-box">
+          <span class="nav-search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="headline-search-input"
+            class="nav-search-input"
+            placeholder="Search published headlines across all sections..."
+            aria-label="Search published headlines"
+            autocomplete="off"
+          />
+          <button type="button" id="nav-search-clear" class="nav-search-clear" aria-label="Clear search">&times;</button>
+        </div>
+        <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Matching Headlines"></div>
+      </div>
     </header>
 
     <!-- Language & Edition Filter Pills -->
@@ -2497,6 +2721,12 @@
       const scheduleBlockEl = document.getElementById("sports-schedule-block");
       const scheduleTitleEl = document.getElementById("schedule-title");
       const scheduleContentEl = document.getElementById("schedule-content");
+      const navbarWrapEl = document.getElementById("navbar-wrap");
+      const searchToggleBtn = document.getElementById("search-toggle-btn");
+      const searchDrawerEl = document.getElementById("nav-search-drawer");
+      const headlineSearchInput = document.getElementById("headline-search-input");
+      const searchClearBtn = document.getElementById("nav-search-clear");
+      const searchSuggestionsEl = document.getElementById("search-suggestions");
 
       // Modal elements
       const modalEl = document.getElementById("preview-modal");
@@ -3020,7 +3250,110 @@
         }
       });
 
+      function closeSearchDrawer(forceClear) {
+        if (forceClear) {
+          headlineSearchInput.value = "";
+          searchClearBtn.classList.remove("visible");
+        }
+        searchSuggestionsEl.classList.remove("visible");
+        searchSuggestionsEl.innerHTML = "";
+        searchDrawerEl.classList.remove("open");
+        searchToggleBtn.classList.remove("active");
+        searchToggleBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function openSearchDrawer() {
+        searchDrawerEl.classList.add("open");
+        searchToggleBtn.classList.add("active");
+        searchToggleBtn.setAttribute("aria-expanded", "true");
+        headlineSearchInput.focus();
+        if (headlineSearchInput.value.trim()) {
+          renderSearchSuggestions(headlineSearchInput.value);
+        }
+      }
+
+      function renderSearchSuggestions(rawQuery) {
+        const query = String(rawQuery || "").trim().toLowerCase();
+        searchClearBtn.classList.toggle("visible", query.length > 0);
+        searchSuggestionsEl.innerHTML = "";
+
+        if (!query) {
+          searchSuggestionsEl.classList.remove("visible");
+          return;
+        }
+
+        const matches = digestItems.filter(function (item) {
+          return String(item.title || "").toLowerCase().includes(query);
+        }).slice(0, 10);
+
+        searchSuggestionsEl.classList.add("visible");
+
+        if (matches.length === 0) {
+          const emptyItem = document.createElement("div");
+          emptyItem.className = "suggestion-empty";
+          emptyItem.textContent = "No matching headlines";
+          searchSuggestionsEl.appendChild(emptyItem);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        matches.forEach(function (item) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "suggestion-item";
+          btn.setAttribute("role", "option");
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "suggestion-title";
+          titleSpan.textContent = item.title || "Untitled";
+
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "suggestion-meta";
+          metaSpan.textContent = normalizeSection(item.category) + " • " + inferLanguage(item);
+
+          btn.appendChild(titleSpan);
+          btn.appendChild(metaSpan);
+
+          btn.addEventListener("click", function () {
+            closeSearchDrawer(true);
+            openModal(item);
+          });
+
+          fragment.appendChild(btn);
+        });
+
+        searchSuggestionsEl.appendChild(fragment);
+      }
+
       // Event Listeners
+      searchToggleBtn.addEventListener("click", function () {
+        if (searchDrawerEl.classList.contains("open")) {
+          closeSearchDrawer(false);
+        } else {
+          openSearchDrawer();
+        }
+      });
+
+      headlineSearchInput.addEventListener("input", function (event) {
+        renderSearchSuggestions(event.target.value);
+      });
+
+      searchClearBtn.addEventListener("click", function () {
+        headlineSearchInput.value = "";
+        renderSearchSuggestions("");
+        headlineSearchInput.focus();
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!searchDrawerEl.classList.contains("open")) return;
+        if (navbarWrapEl && !navbarWrapEl.contains(event.target)) {
+          if (!headlineSearchInput.value.trim()) {
+            closeSearchDrawer(false);
+          } else {
+            searchSuggestionsEl.classList.remove("visible");
+          }
+        }
+      });
       sectionPills.forEach(function (pill) {
         pill.addEventListener("click", function () {
           setSection(pill.dataset.section || "News");
@@ -3057,8 +3390,20 @@
       });
 
       document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && modalEl.classList.contains("open")) {
-          closeModal();
+        if (event.key === "Escape") {
+          if (modalEl.classList.contains("open")) {
+            closeModal();
+            return;
+          }
+          if (searchDrawerEl.classList.contains("open")) {
+            if (headlineSearchInput.value.trim()) {
+              headlineSearchInput.value = "";
+              renderSearchSuggestions("");
+              closeSearchDrawer(true);
+            } else {
+              closeSearchDrawer(false);
+            }
+          }
         }
       });
 
