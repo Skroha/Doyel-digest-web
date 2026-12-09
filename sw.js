@@ -1,9 +1,10 @@
-const CACHE_NAME = "rohan-brief-v1";
+const CACHE_NAME = "rohan-brief-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo2.png"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -51,7 +52,7 @@ self.addEventListener("fetch", (event) => {
           if (request.mode === "navigate") {
             return caches.match("./index.html");
           }
-          return undefined;
+          return new Response("", { status: 504, statusText: "Offline" });
         })
       )
   );

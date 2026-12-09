@@ -8,9 +8,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rohan Brief" />
   <title>THE-ROHAN-BRIEF</title>
-  <link rel="icon" type="image/png" href="./logo2.png" />
-  <link rel="apple-touch-icon" href="./logo2.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <script>
+    window.__deferredPwaPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__deferredPwaPrompt = e;
+    });
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -1739,6 +1746,57 @@
       place-items: center;
     }
 
+    /* In-App Browser Breakout Fallback Modal */
+    .inapp-modal-panel {
+      max-width: 440px;
+      padding: 26px;
+    }
+
+    .inapp-modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .inapp-modal-desc {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .inapp-modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .inapp-copy-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(37, 99, 235, 0.32);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.22s ease, transform 0.22s var(--spring-ease);
+    }
+
+    .inapp-copy-btn:hover {
+      background: rgba(37, 99, 235, 0.46);
+      transform: translateY(-1px);
+    }
+
     /* Responsive Adjustments */
     @media (max-width: 1140px) {
       .floating-nav {
@@ -2195,6 +2253,23 @@
             <polyline points="7 7 17 7 17 17"></polyline>
           </svg>
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Browser Breakout Fallback Modal -->
+  <div class="modal-backdrop" id="inapp-modal" role="dialog" aria-modal="true" aria-labelledby="inapp-modal-title" aria-hidden="true">
+    <div class="modal-panel inapp-modal-panel">
+      <div class="modal-header">
+        <span class="category-badge cat-news">Open in Browser</span>
+        <button type="button" class="modal-close" id="inapp-modal-close" aria-label="Close install instructions">&times;</button>
+      </div>
+      <h2 class="inapp-modal-title" id="inapp-modal-title">Install The Rohan Brief</h2>
+      <p class="inapp-modal-desc">
+        In-app browsers block direct installation. Tap the top-right menu (⋮) and choose 'Open in Chrome / External Browser' to install.
+      </p>
+      <div class="inapp-modal-actions">
+        <button type="button" class="inapp-copy-btn" id="inapp-copy-btn">Copy Link</button>
       </div>
     </div>
   </div>
@@ -4679,13 +4754,17 @@
         });
       }
 
-      // PWA Install Prompt & iOS Safari Tooltip
+      // PWA Install Prompt, In-App Browser Breakout & iOS Safari Tooltip
       const installFabWrap = document.getElementById("install-fab-wrap");
       const installAppBtn = document.getElementById("install-app-btn");
       const installIosTooltip = document.getElementById("install-ios-tooltip");
       const installIosClose = document.getElementById("install-ios-close");
       const installTooltipText = document.getElementById("install-tooltip-text");
-      let deferredPrompt = null;
+      const inappModalEl = document.getElementById("inapp-modal");
+      const inappModalClose = document.getElementById("inapp-modal-close");
+      const inappCopyBtn = document.getElementById("inapp-copy-btn");
+      let deferredPrompt = window.__deferredPwaPrompt || null;
+      let copyResetTimer = 0;
 
       function isStandaloneMode() {
         return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -4695,6 +4774,29 @@
         return /iphone|ipad|ipod/i.test(navigator.userAgent || "");
       }
 
+      function isAndroidDevice() {
+        return /Android/i.test(navigator.userAgent || "");
+      }
+
+      function isInAppBrowser() {
+        return /FBAN|FBAV|Instagram|WhatsApp|Line|\bwv\b/i.test(navigator.userAgent || "");
+      }
+
+      function openInappModal() {
+        if (!inappModalEl) return;
+        inappModalEl.classList.add("open");
+        inappModalEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        if (inappModalClose) inappModalClose.focus();
+      }
+
+      function closeInappModal() {
+        if (!inappModalEl) return;
+        inappModalEl.classList.remove("open");
+        inappModalEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+      }
+
       if (installFabWrap && isStandaloneMode()) {
         installFabWrap.classList.add("hidden");
       }
@@ -4702,6 +4804,8 @@
       window.addEventListener("beforeinstallprompt", function (event) {
         event.preventDefault();
         deferredPrompt = event;
+        window.__deferredPwaPrompt = event;
+        if (installIosTooltip) installIosTooltip.classList.remove("visible");
         if (installFabWrap && !isStandaloneMode()) {
           installFabWrap.classList.remove("hidden");
         }
@@ -4709,20 +4813,47 @@
 
       window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
+        window.__deferredPwaPrompt = null;
         if (installIosTooltip) installIosTooltip.classList.remove("visible");
+        closeInappModal();
         if (installFabWrap) installFabWrap.classList.add("hidden");
       });
 
       if (installAppBtn) {
-        installAppBtn.addEventListener("click", function () {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.then(function (choice) {
+        installAppBtn.addEventListener("click", async function () {
+          const activePrompt = deferredPrompt || window.__deferredPwaPrompt;
+          if (activePrompt) {
+            try {
+              await activePrompt.prompt();
+              const choice = await activePrompt.userChoice;
               if (choice && choice.outcome === "accepted" && installFabWrap) {
                 installFabWrap.classList.add("hidden");
               }
-              deferredPrompt = null;
-            });
+            } catch (_) {
+              // Ignore prompt cancellation errors
+            }
+            deferredPrompt = null;
+            window.__deferredPwaPrompt = null;
+            return;
+          }
+
+          if (isInAppBrowser()) {
+            if (isAndroidDevice() && window.location.host) {
+              const intentUrl =
+                "intent://" +
+                window.location.host +
+                window.location.pathname +
+                window.location.search +
+                "#Intent;scheme=https;package=com.android.chrome;end";
+              window.location.href = intentUrl;
+              setTimeout(function () {
+                if (!document.hidden) {
+                  openInappModal();
+                }
+              }, 1200);
+              return;
+            }
+            openInappModal();
             return;
           }
 
@@ -4734,6 +4865,60 @@
           }
         });
       }
+
+      if (inappCopyBtn) {
+        inappCopyBtn.addEventListener("click", async function () {
+          const currentUrl = window.location.href;
+          let copied = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(currentUrl);
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+          }
+          if (!copied) {
+            const ta = document.createElement("textarea");
+            ta.value = currentUrl;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              copied = document.execCommand("copy");
+            } catch (_) {
+              copied = false;
+            }
+            document.body.removeChild(ta);
+          }
+
+          inappCopyBtn.textContent = "Copied!";
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () {
+            inappCopyBtn.textContent = "Copy Link";
+          }, 2000);
+        });
+      }
+
+      if (inappModalClose) {
+        inappModalClose.addEventListener("click", closeInappModal);
+      }
+
+      if (inappModalEl) {
+        inappModalEl.addEventListener("click", function (event) {
+          if (event.target === inappModalEl) {
+            closeInappModal();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && inappModalEl && inappModalEl.classList.contains("open")) {
+          closeInappModal();
+        }
+      });
 
       if (installIosClose && installIosTooltip) {
         installIosClose.addEventListener("click", function () {
