@@ -344,8 +344,8 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
         if len(scraped) > len(full_content):
             full_content = scraped
 
-    if not full_content or len(full_content) < 220:
-        enriched = _enrich_with_ollama(title, summary or title, section, source, language)
+    if not full_content or len(full_content) < 80:
+        enriched = _enrich_with_ollama(title, summary or title, section, source, language, timeout=6)
         if enriched and len(enriched) > len(full_content):
             full_content = enriched
 

@@ -125,6 +125,74 @@
       .orb { animation: none; }
     }
 
+    /* Cursor-reactive water surface */
+    .water-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.82;
+      mix-blend-mode: screen;
+    }
+
+    .water-sheen {
+      position: fixed;
+      z-index: 0;
+      width: 38vw;
+      height: 38vw;
+      min-width: 260px;
+      min-height: 260px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0);
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.12), rgba(56, 189, 248, 0.035) 34%, transparent 70%);
+      filter: blur(12px);
+      transition: opacity 0.5s ease;
+    }
+
+    body.water-active .water-sheen { opacity: 1; }
+
+    .water-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      color: rgba(186, 230, 253, 0.64);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .water-cue::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.8));
+    }
+
+    .water-float {
+      will-change: transform;
+      transform: translate3d(var(--water-x, 0px), var(--water-y, 0px), 0);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .water-float-deep {
+      transform: translate3d(calc(var(--water-x, 0px) * 0.55), calc(var(--water-y, 0px) * 0.55), 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .water-canvas, .water-sheen { display: none; }
+      .water-float, .water-float-deep { transform: none; transition: none; }
+      .water-cue { display: none; }
+    }
+
+    @media (pointer: coarse) {
+      .water-canvas, .water-sheen, .water-cue { display: none; }
+    }
+
     .page-shell {
       position: relative;
       z-index: 1;
@@ -1431,16 +1499,19 @@
     <div class="orb orb-violet"></div>
     <div class="orb orb-cyan"></div>
   </div>
+  <canvas class="water-canvas" id="water-canvas" aria-hidden="true"></canvas>
+  <div class="water-sheen" id="water-sheen" aria-hidden="true"></div>
 
   <div class="page-shell" id="top">
     <!-- Top Centered Newspaper Masthead -->
-    <div class="top-masthead">
+    <div class="top-masthead water-float-deep">
       <a href="#top" class="masthead-title">The Rohan Brief</a>
       <div class="masthead-divider" aria-hidden="true"></div>
+      <div class="water-cue" aria-hidden="true">Move through the current</div>
     </div>
 
     <!-- Floating Dynamic Glass Pill Category Bar -->
-    <header class="navbar-wrap" id="navbar-wrap">
+    <header class="navbar-wrap water-float" id="navbar-wrap">
       <nav class="floating-nav" aria-label="Primary Sections">
         <div class="nav-pills" id="nav-pills" role="tablist" aria-label="Section Navigation">
           <div class="pill-glider" id="pill-glider" aria-hidden="true"></div>
@@ -1513,7 +1584,7 @@
 
     <main>
       <!-- Editorial Newspaper Hero Below Categories -->
-      <section class="editorial-hero" aria-label="Editorial Masthead">
+      <section class="editorial-hero water-float-deep" aria-label="Editorial Masthead">
         <div class="editorial-kicker">The Rohan Brief • Digital Edition</div>
         <h2>Curated Intelligence, <em>Floating in Clarity</em></h2>
         <p class="editorial-subtitle">
@@ -2828,6 +2899,85 @@
   <script>
     (function () {
       "use strict";
+
+      const canvas = document.getElementById("water-canvas");
+      const sheen = document.getElementById("water-sheen");
+      const waterContext = canvas && canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+      const ripples = [];
+      const waterState = { x: window.innerWidth / 2, y: window.innerHeight / 2, targetX: window.innerWidth / 2, targetY: window.innerHeight / 2, lastWave: 0 };
+      let waterFrame;
+
+      function resizeWaterCanvas() {
+        if (!canvas || !waterContext) return;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * ratio);
+        canvas.height = Math.floor(window.innerHeight * ratio);
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+        waterContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      function addRipple(x, y, strength) {
+        ripples.push({ x: x, y: y, radius: 2, alpha: Math.min(0.3, 0.08 + strength * 0.2), speed: 0.7 + strength * 1.2 });
+        if (ripples.length > 18) ripples.shift();
+      }
+
+      function drawWater(timestamp) {
+        if (!waterContext || reduceMotion || coarsePointer) return;
+        waterState.x += (waterState.targetX - waterState.x) * 0.075;
+        waterState.y += (waterState.targetY - waterState.y) * 0.075;
+        const dx = waterState.targetX - waterState.x;
+        const dy = waterState.targetY - waterState.y;
+        const movement = Math.min(1, Math.sqrt(dx * dx + dy * dy) / 24);
+        if (movement > 0.05 && timestamp - waterState.lastWave > 90) {
+          addRipple(waterState.x, waterState.y, movement);
+          waterState.lastWave = timestamp;
+        }
+
+        waterContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const glow = waterContext.createRadialGradient(waterState.x, waterState.y, 0, waterState.x, waterState.y, 220);
+        glow.addColorStop(0, "rgba(125, 211, 252, 0.09)");
+        glow.addColorStop(0.42, "rgba(56, 189, 248, 0.025)");
+        glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+        waterContext.fillStyle = glow;
+        waterContext.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+        ripples.forEach(function (ripple) {
+          ripple.radius += ripple.speed;
+          ripple.alpha *= 0.985;
+          waterContext.beginPath();
+          waterContext.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
+          waterContext.strokeStyle = "rgba(125, 211, 252, " + ripple.alpha + ")";
+          waterContext.lineWidth = 1.2;
+          waterContext.stroke();
+        });
+        while (ripples.length && (ripples[0].alpha < 0.012 || ripples[0].radius > 420)) ripples.shift();
+        waterFrame = requestAnimationFrame(drawWater);
+      }
+
+      function moveWater(event) {
+        if (reduceMotion || coarsePointer) return;
+        waterState.targetX = event.clientX;
+        waterState.targetY = event.clientY;
+        document.body.classList.add("water-active");
+        if (sheen) {
+          sheen.style.left = event.clientX + "px";
+          sheen.style.top = event.clientY + "px";
+        }
+        const x = (event.clientX / window.innerWidth - 0.5) * 16;
+        const y = (event.clientY / window.innerHeight - 0.5) * 16;
+        document.documentElement.style.setProperty("--water-x", x.toFixed(2) + "px");
+        document.documentElement.style.setProperty("--water-y", y.toFixed(2) + "px");
+      }
+
+      resizeWaterCanvas();
+      if (!reduceMotion && !coarsePointer) {
+        window.addEventListener("pointermove", moveWater, { passive: true });
+        window.addEventListener("resize", resizeWaterCanvas);
+        waterFrame = requestAnimationFrame(drawWater);
+      }
 
       const gridEl = document.getElementById("cards-grid");
       const emptyEl = document.getElementById("empty-state");
