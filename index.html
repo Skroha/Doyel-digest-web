@@ -1102,6 +1102,67 @@
       flex-shrink: 0;
     }
 
+    /* Image Card Variant (Image Top + Bold Headline Only) */
+    .digest-card.has-image {
+      padding: 0;
+      gap: 0;
+      justify-content: flex-start;
+    }
+
+    .card-image-frame {
+      width: 100%;
+      height: 205px;
+      overflow: hidden;
+      border-radius: calc(var(--radius-card) - 2px) calc(var(--radius-card) - 2px) 0 0;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s var(--spring-ease);
+    }
+
+    .digest-card.has-image:hover .card-image {
+      transform: scale(1.03);
+    }
+
+    .card-image-headline-wrap {
+      padding: 18px 22px 22px;
+    }
+
+    .digest-card.has-image .card-title {
+      font-weight: 700;
+      font-size: 1.22rem;
+      line-height: 1.38;
+    }
+
+    /* Modal Image Container (Headline -> Image -> Full Content) */
+    .modal-image-wrap {
+      display: none;
+      margin: 0 0 20px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .modal-image-wrap.visible {
+      display: block;
+    }
+
+    .modal-image {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+
     /* Empty State */
     .empty-state {
       display: none;
@@ -1513,6 +1574,9 @@
         <button type="button" class="modal-close" id="modal-close" aria-label="Close full story">&times;</button>
       </div>
       <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-image-wrap" id="modal-image-wrap">
+        <img class="modal-image" id="modal-image" alt="" />
+      </div>
       <div class="modal-body" id="modal-body"></div>
       <div class="modal-footer">
         <span class="modal-source" id="modal-source"></span>
@@ -2769,6 +2833,8 @@
       const modalLangBadge = document.getElementById("modal-lang-badge");
       const modalTime = document.getElementById("modal-time");
       const modalTitle = document.getElementById("modal-title");
+      const modalImageWrap = document.getElementById("modal-image-wrap");
+      const modalImageEl = document.getElementById("modal-image");
       const modalBody = document.getElementById("modal-body");
       const modalSource = document.getElementById("modal-source");
       const modalVisitBtn = document.getElementById("modal-visit-btn");
@@ -2918,6 +2984,24 @@
         modalLangBadge.textContent = langName;
         modalTime.textContent = item.datetime || "";
         modalTitle.textContent = item.title || "Untitled";
+
+        const safeImage = sanitizeUrl(item.image);
+        if (safeImage !== "#") {
+          modalImageEl.onload = function () {
+            modalImageWrap.classList.add("visible");
+          };
+          modalImageEl.onerror = function () {
+            modalImageWrap.classList.remove("visible");
+            modalImageEl.removeAttribute("src");
+          };
+          modalImageEl.alt = item.title || "News image";
+          modalImageEl.src = safeImage;
+        } else {
+          modalImageWrap.classList.remove("visible");
+          modalImageEl.removeAttribute("src");
+          modalImageEl.alt = "";
+        }
+
         const rawText = String(item.full_content || item.content || item.summary || "").trim();
         const paragraphs = rawText
           .split(/\n{2,}|\r?\n/)
@@ -2956,16 +3040,9 @@
         }
       }
 
-      function createCardElement(item, index) {
-        const sectionName = normalizeSection(item.category);
-        const langName = inferLanguage(item);
-
-        const article = document.createElement("article");
-        article.className = "digest-card " + getSectionCardClass(sectionName);
-        article.dataset.itemIndex = String(index);
-        article.tabIndex = 0;
-        article.setAttribute("role", "button");
-        article.setAttribute("aria-label", "Open full story: " + (item.title || "Untitled"));
+      function buildStandardCardContent(article, item, sectionName, langName) {
+        article.classList.remove("has-image");
+        article.innerHTML = "";
 
         const top = document.createElement("div");
         top.className = "card-top";
@@ -3040,7 +3117,51 @@
         article.appendChild(top);
         article.appendChild(body);
         article.appendChild(footer);
+      }
 
+      function createCardElement(item, index) {
+        const sectionName = normalizeSection(item.category);
+        const langName = inferLanguage(item);
+
+        const article = document.createElement("article");
+        article.className = "digest-card " + getSectionCardClass(sectionName);
+        article.dataset.itemIndex = String(index);
+        article.tabIndex = 0;
+        article.setAttribute("role", "button");
+        article.setAttribute("aria-label", "Open full story: " + (item.title || "Untitled"));
+
+        const safeImage = sanitizeUrl(item.image);
+        if (safeImage !== "#") {
+          article.classList.add("has-image");
+
+          const frame = document.createElement("div");
+          frame.className = "card-image-frame";
+
+          const img = document.createElement("img");
+          img.className = "card-image";
+          img.loading = "lazy";
+          img.alt = item.title || "News image";
+          img.src = safeImage;
+          img.onerror = function () {
+            buildStandardCardContent(article, item, sectionName, langName);
+          };
+
+          frame.appendChild(img);
+
+          const headlineWrap = document.createElement("div");
+          headlineWrap.className = "card-image-headline-wrap";
+
+          const title = document.createElement("h2");
+          title.className = "card-title";
+          title.textContent = item.title || "Untitled";
+
+          headlineWrap.appendChild(title);
+          article.appendChild(frame);
+          article.appendChild(headlineWrap);
+          return article;
+        }
+
+        buildStandardCardContent(article, item, sectionName, langName);
         return article;
       }
 
