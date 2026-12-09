@@ -190,7 +190,11 @@
     }
 
     @media (pointer: coarse) {
-      .water-canvas, .water-sheen, .water-cue { display: none; }
+      .water-cue {
+        display: inline-flex;
+        font-size: 0.64rem;
+        letter-spacing: 0.1em;
+      }
     }
 
     .page-shell {
@@ -2904,7 +2908,6 @@
       const sheen = document.getElementById("water-sheen");
       const waterContext = canvas && canvas.getContext("2d");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
       const ripples = [];
       const waterState = { x: window.innerWidth / 2, y: window.innerHeight / 2, targetX: window.innerWidth / 2, targetY: window.innerHeight / 2, lastWave: 0 };
       let waterFrame;
@@ -2925,7 +2928,7 @@
       }
 
       function drawWater(timestamp) {
-        if (!waterContext || reduceMotion || coarsePointer) return;
+        if (!waterContext || reduceMotion) return;
         waterState.x += (waterState.targetX - waterState.x) * 0.075;
         waterState.y += (waterState.targetY - waterState.y) * 0.075;
         const dx = waterState.targetX - waterState.x;
@@ -2958,7 +2961,7 @@
       }
 
       function moveWater(event) {
-        if (reduceMotion || coarsePointer) return;
+        if (reduceMotion) return;
         waterState.targetX = event.clientX;
         waterState.targetY = event.clientY;
         document.body.classList.add("water-active");
@@ -2973,8 +2976,13 @@
       }
 
       resizeWaterCanvas();
-      if (!reduceMotion && !coarsePointer) {
+      if (!reduceMotion) {
         window.addEventListener("pointermove", moveWater, { passive: true });
+        window.addEventListener("pointerdown", function (event) {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          moveWater(event);
+          addRipple(event.clientX, event.clientY, 1);
+        }, { passive: true });
         window.addEventListener("resize", resizeWaterCanvas);
         waterFrame = requestAnimationFrame(drawWater);
       }
