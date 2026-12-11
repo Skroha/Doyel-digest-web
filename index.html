@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rohan Brief" />
-  <title>THE-ROHAN-BRIEF</title>
+  <meta name="apple-mobile-web-app-title" content="ROHAN BRIEF" />
+  <title>ROHAN BRIEF</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -203,7 +203,12 @@
       .hirokscape .shapla-aura,
       .hirokscape .shapla-arc,
       .hirokscape .shapla-halo,
-      .hirokscape .shapla-stamen { animation: none; }
+      .hirokscape .shapla-stamen,
+      .hirokscape .shapla-sparkle,
+      .hirokscape .shapla-ripple,
+      .hirokscape .shapla-shimmer,
+      .hirokscape .shapla-body,
+      .hirokscape .shapla-flower { animation: none; }
       .hero-particle-canvas { display: none; }
     }
 
@@ -760,14 +765,53 @@
     .shapla-petal { stroke-linejoin: bevel; }
     .shapla-vein { fill: none; stroke: rgba(255, 252, 224, 0.92); stroke-width: 1.05; stroke-linecap: round; }
     .shapla-stamen { transform-box: fill-box; transform-origin: center; animation: stamen-glow 2.2s ease-in-out infinite; }
-    .shapla-sparkle { transform-box: fill-box; transform-origin: center; animation: sparkle-twinkle 2.4s ease-in-out infinite; }
+    .shapla-sparkle { transform-box: fill-box; transform-origin: center; animation: sparkle-twinkle 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
     .shapla-sparkle.delay-1 { animation-delay: 0.7s; }
     .shapla-sparkle.delay-2 { animation-delay: 1.4s; }
+    .shapla-sparkle.delay-3 { animation-delay: 1.8s; }
+
+    /* Gentle levitation of the whole flower above the water */
+    .shapla-body {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shapla-float 7s ease-in-out infinite;
+    }
+    /* Water ripple rings expanding beneath the flower */
+    .shapla-ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shapla-ripple-out 4.2s ease-out infinite;
+      opacity: 0;
+    }
+    .shapla-ripple.ripple-2 { animation-delay: 1.4s; }
+    .shapla-ripple.ripple-3 { animation-delay: 2.8s; }
+    /* Specular sweep passes through petal tiers with a small stagger */
+    .shapla-shimmer { animation: shapla-shimmer-pulse 5.2s ease-in-out infinite; }
+    .shapla-shimmer.shimmer-2 { animation-delay: 0.4s; }
+    .shapla-shimmer.shimmer-3 { animation-delay: 0.8s; }
+
     @keyframes shapla-aura-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes shapla-halo-pulse { 0%, 100% { opacity: .48; transform: scale(.95); } 50% { opacity: .92; transform: scale(1.08); } }
     @keyframes shapla-radiance { 0%, 100% { filter: brightness(1.02); } 50% { filter: brightness(1.18); } }
     @keyframes stamen-glow { 0%, 100% { opacity: .86; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.12); } }
-    @keyframes sparkle-twinkle { 0%, 100% { opacity: .28; transform: scale(.65) rotate(0deg); } 50% { opacity: 1; transform: scale(1.22) rotate(22deg); } }
+    @keyframes sparkle-twinkle {
+      0%, 100% { opacity: .22; transform: scale(.5) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.3) rotate(45deg); }
+    }
+    @keyframes shapla-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes shapla-ripple-out {
+      0% { opacity: .55; transform: scale(.35); }
+      70% { opacity: .14; }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    @keyframes shapla-shimmer-pulse {
+      0%, 100% { opacity: .18; }
+      45% { opacity: .75; }
+      60% { opacity: .4; }
+    }
 
     .editorial-kicker {
       display: flex;
@@ -1342,12 +1386,26 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    .card-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .source-name {
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-byline {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-secondary);
       white-space: nowrap;
     }
 
@@ -1903,12 +1961,8 @@
     <div class="top-masthead water-float-deep">
       <div class="masthead-copy">
         <div class="masthead-brand-row">
-          <img src="./logo2.png" alt="The Rohan Brief Logo" class="masthead-logo" />
-          <a href="#top" class="masthead-title" aria-label="THE-ROHAN-BRIEF">
-            <span class="paper-word" aria-hidden="true">
-              <span class="paper-letter">T</span><span class="paper-letter">H</span><span class="paper-letter">E</span>
-            </span>
-            <span class="paper-separator" aria-hidden="true">-</span>
+          <img src="./logo2.png" alt="ROHAN BRIEF Logo" class="masthead-logo" />
+          <a href="#top" class="masthead-title" aria-label="ROHAN BRIEF">
             <span class="paper-word" aria-hidden="true">
               <span class="paper-letter">R</span><span class="paper-letter">O</span><span class="paper-letter">H</span><span class="paper-letter">A</span><span class="paper-letter">N</span>
             </span>
@@ -2072,7 +2126,13 @@
             <!-- Subtle Water-Light Reflection Base Beneath Shapla -->
             <ellipse cx="210" cy="242" rx="98" ry="16" fill="rgba(255, 215, 106, 0.14)" stroke="rgba(255, 240, 166, 0.24)" stroke-width="0.9" />
             <ellipse cx="210" cy="242" rx="64" ry="9" fill="none" stroke="rgba(255, 255, 255, 0.22)" stroke-width="0.8" />
+            <!-- Expanding Water Ripple Rings -->
+            <ellipse class="shapla-ripple ripple-1" cx="210" cy="242" rx="104" ry="18" fill="none" stroke="rgba(255, 240, 166, 0.5)" stroke-width="1" />
+            <ellipse class="shapla-ripple ripple-2" cx="210" cy="242" rx="104" ry="18" fill="none" stroke="rgba(255, 215, 106, 0.42)" stroke-width="0.9" />
+            <ellipse class="shapla-ripple ripple-3" cx="210" cy="242" rx="104" ry="18" fill="none" stroke="rgba(255, 255, 255, 0.38)" stroke-width="0.8" />
 
+            <!-- Floating Shapla Body -->
+            <g class="shapla-body">
             <!-- Stationary Sharp Golden & White Shapla Flower -->
             <g class="shapla-flower" filter="url(#shapla-glow)">
               <!-- Outer Fanned Sharp Petals (Left & Right Wings + Base) -->
@@ -2143,10 +2203,14 @@
               <path class="shapla-vein" d="M208 218 Q188 164 178 118" />
               <path class="shapla-vein" d="M212 218 Q232 164 242 118" />
 
-              <!-- Specular Golden Shimmer Sweep Across Petals -->
-              <g opacity="0.55">
+              <!-- Specular Golden Shimmer Sweep Across Petals (staggered tiers) -->
+              <g class="shapla-shimmer" opacity="0.55">
                 <path d="M210 226 C182 184 182 132 210 74 C238 132 238 184 210 226 Z" fill="url(#shapla-shimmer-grad)" />
+              </g>
+              <g class="shapla-shimmer shimmer-2" opacity="0.55">
                 <path d="M210 224 C174 184 156 136 164 84 C190 118 206 168 210 224 Z" fill="url(#shapla-shimmer-grad)" />
+              </g>
+              <g class="shapla-shimmer shimmer-3" opacity="0.55">
                 <path d="M210 224 C246 184 264 136 256 84 C230 118 214 168 210 224 Z" fill="url(#shapla-shimmer-grad)" />
               </g>
 
@@ -2160,11 +2224,18 @@
               <g class="shapla-sparkle delay-2" fill="#FFE899">
                 <path d="M284 90 L285.5 94.5 L290 96 L285.5 97.5 L284 102 L282.5 97.5 L278 96 L282.5 94.5 Z" />
               </g>
+              <g class="shapla-sparkle delay-3" fill="#FFF3C4">
+                <path d="M96 198 L97.5 202.5 L102 204 L97.5 205.5 L96 210 L94.5 205.5 L90 204 L94.5 202.5 Z" />
+              </g>
+              <g class="shapla-sparkle delay-1" fill="#FFF3C4">
+                <path d="M324 198 L325.5 202.5 L330 204 L325.5 205.5 L324 210 L322.5 205.5 L318 204 L322.5 202.5 Z" />
+              </g>
+            </g>
             </g>
           </svg>
         </div>
         <div class="hero-copy">
-          <div class="editorial-kicker">The Rohan Brief • Digital Edition</div>
+          <div class="editorial-kicker">ROHAN BRIEF • Digital Edition</div>
           <p class="editorial-subtitle">
             Bilingual news, tech, markets, and research in one clean feed — built by SK Tamgid Rohan.
           </p>
@@ -2264,7 +2335,7 @@
         <span class="category-badge cat-news">Open in Browser</span>
         <button type="button" class="modal-close" id="inapp-modal-close" aria-label="Close install instructions">&times;</button>
       </div>
-      <h2 class="inapp-modal-title" id="inapp-modal-title">Install The Rohan Brief</h2>
+      <h2 class="inapp-modal-title" id="inapp-modal-title">Install ROHAN BRIEF</h2>
       <p class="inapp-modal-desc">
         In-app browsers block direct installation. Tap the top-right menu (⋮) and choose 'Open in Chrome / External Browser' to install.
       </p>
@@ -4257,9 +4328,20 @@
         const footer = document.createElement("div");
         footer.className = "card-footer";
 
+        const footerLeft = document.createElement("div");
+        footerLeft.className = "card-footer-left";
+
         const sourceName = document.createElement("span");
         sourceName.className = "source-name";
         sourceName.textContent = item.source || "Source";
+        footerLeft.appendChild(sourceName);
+
+        if (item.byline) {
+          const byline = document.createElement("span");
+          byline.className = "card-byline";
+          byline.textContent = item.byline;
+          footerLeft.appendChild(byline);
+        }
 
         const actions = document.createElement("div");
         actions.className = "card-footer-actions";
@@ -4283,7 +4365,7 @@
         cta.textContent = "Read Full";
         actions.appendChild(cta);
 
-        footer.appendChild(sourceName);
+        footer.appendChild(footerLeft);
         footer.appendChild(actions);
 
         article.appendChild(top);

@@ -357,6 +357,7 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
     raw_image = str(raw.get("image") or "").strip()
     image = raw_image if raw_image and not raw_image.startswith("data:") else ""
 
+    byline = str(raw.get("byline") or raw.get("author") or "").strip()
     item_dict: Dict[str, str] = {
         "id": item_id,
         "section": section,
@@ -371,6 +372,7 @@ def _normalize_item(raw: Dict[str, Any], index: int = 0) -> Dict[str, str]:
         "url": link,
         "link": link,
         "image": image,
+        "byline": byline,
     }
     if sport_category:
         item_dict["sport_category"] = sport_category
