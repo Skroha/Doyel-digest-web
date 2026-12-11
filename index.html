@@ -1127,6 +1127,14 @@
       line-height: 1.35;
     }
 
+    .schedule-result {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-green);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
     .schedule-type {
       font-size: 0.8rem;
       color: var(--text-secondary);
@@ -1269,6 +1277,13 @@
       --card-accent-bright: rgba(168, 85, 247, 0.8);
       --card-tint: rgba(99, 102, 241, 0.16);
       --card-glow: rgba(168, 85, 247, 0.24);
+    }
+
+    .card-books {
+      --card-accent: rgba(245, 158, 11, 0.62);
+      --card-accent-bright: rgba(251, 191, 36, 0.8);
+      --card-tint: rgba(245, 158, 11, 0.14);
+      --card-glow: rgba(251, 191, 36, 0.22);
     }
 
     /* Facebook-style Post Header */
@@ -1457,6 +1472,122 @@
       fill: currentColor;
     }
 
+    /* Compact Books card layout */
+    .digest-card.book-card {
+      gap: 0;
+      overflow: visible;
+    }
+
+    .book-body {
+      display: flex;
+      gap: 16px;
+      padding: 16px 18px;
+      align-items: flex-start;
+    }
+
+    .book-cover-wrap {
+      flex-shrink: 0;
+      width: 110px;
+      height: 160px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .book-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s var(--spring-ease);
+    }
+
+    .digest-card.book-card:hover .book-cover {
+      transform: scale(1.03);
+    }
+
+    .book-cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      background: linear-gradient(135deg, var(--card-tint, rgba(245, 158, 11, 0.14)), transparent 60%),
+                  rgba(255, 255, 255, 0.03);
+    }
+
+    .book-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .book-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text-primary);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-author {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .book-desc {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    .book-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .book-meta-item {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 560px) {
+      .book-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .book-cover-wrap {
+        width: 90px;
+        height: 130px;
+      }
+      .book-meta-row {
+        justify-content: center;
+      }
+    }
+
     .category-badge,
     .lang-badge {
       display: inline-flex;
@@ -1516,6 +1647,12 @@
       color: #DDD6FE;
       background: linear-gradient(135deg, rgba(99, 102, 241, 0.26), rgba(168, 85, 247, 0.22));
       border-color: rgba(167, 139, 250, 0.44);
+    }
+
+    .cat-books {
+      color: #FDE68A;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(251, 191, 36, 0.22));
+      border-color: rgba(251, 191, 36, 0.44);
     }
 
     .lang-badge {
@@ -2136,6 +2273,7 @@
           <button type="button" class="filter-pill" data-section="Jobs" role="tab" aria-selected="false">Jobs</button>
           <button type="button" class="filter-pill" data-section="Tech Articles" role="tab" aria-selected="false">Tech Articles</button>
           <button type="button" class="filter-pill" data-section="Research Papers" role="tab" aria-selected="false">Research Papers</button>
+          <button type="button" class="filter-pill" data-section="Books" role="tab" aria-selected="false">Books</button>
         </div>
 
         <div class="nav-right-actions">
@@ -4304,6 +4442,7 @@
         if (val === "jobs" || val === "job") return "Jobs";
         if (val === "tech articles" || val === "tech article" || val === "articles") return "Tech Articles";
         if (val === "research papers" || val === "research paper" || val === "papers") return "Research Papers";
+        if (val === "books" || val === "book") return "Books";
         return String(rawCategory || "News").trim() || "News";
       }
 
@@ -4374,6 +4513,8 @@
             return "cat-articles";
           case "Research Papers":
             return "cat-papers";
+          case "Books":
+            return "cat-books";
           default:
             return "cat-news";
         }
@@ -4397,6 +4538,8 @@
             return "card-articles";
           case "Research Papers":
             return "card-papers";
+          case "Books":
+            return "card-books";
           default:
             return "card-news";
         }
@@ -4489,6 +4632,203 @@
       /* Facebook-style temporary like state (resets on reload, by design) */
       const likeState = new Set();
 
+      /* Compact Books card layout: cover on left, title/author/meta on right */
+      function buildBookCard(article, item, sectionName, langName, sourceLabel) {
+        article.classList.add("book-card");
+
+        const header = document.createElement("div");
+        header.className = "post-header";
+
+        const avatar = document.createElement("div");
+        avatar.className = "post-avatar";
+        avatar.textContent = "📖";
+        avatar.setAttribute("aria-hidden", "true");
+
+        const idBlock = document.createElement("div");
+        idBlock.className = "post-header-id";
+
+        const sourceLine = document.createElement("div");
+        sourceLine.className = "post-source-line";
+        const source = document.createElement("span");
+        source.className = "post-source";
+        source.textContent = sourceLabel;
+        sourceLine.appendChild(source);
+        if (item.byline) {
+          const bylineEl = document.createElement("span");
+          bylineEl.className = "post-byline";
+          bylineEl.textContent = "· " + item.byline;
+          sourceLine.appendChild(bylineEl);
+        }
+        const timeEl = document.createElement("div");
+        timeEl.className = "post-time-line";
+        timeEl.textContent = item.datetime || langName;
+        idBlock.appendChild(sourceLine);
+        idBlock.appendChild(timeEl);
+
+        const badges = document.createElement("div");
+        badges.className = "post-header-badges";
+        const badge = document.createElement("span");
+        badge.className = "category-badge " + getSectionBadgeClass(sectionName);
+        badge.textContent = sectionName;
+        const langBadge = document.createElement("span");
+        langBadge.className = "lang-badge";
+        langBadge.textContent = langName;
+        badges.appendChild(badge);
+        badges.appendChild(langBadge);
+
+        header.appendChild(avatar);
+        header.appendChild(idBlock);
+        header.appendChild(badges);
+        article.appendChild(header);
+
+        const bookBody = document.createElement("div");
+        bookBody.className = "book-body";
+
+        /* Left: cover image */
+        const safeImage = sanitizeUrl(item.image);
+        const coverWrap = document.createElement("div");
+        coverWrap.className = "book-cover-wrap";
+        if (safeImage !== "#") {
+          const img = document.createElement("img");
+          img.className = "book-cover";
+          img.loading = "lazy";
+          img.alt = item.title || "Book cover";
+          img.src = safeImage;
+          img.onerror = function () {
+            coverWrap.replaceWith(makeBookPlaceholder());
+          };
+          coverWrap.appendChild(img);
+        } else {
+          coverWrap.replaceWith(makeBookPlaceholder());
+        }
+        bookBody.appendChild(coverWrap);
+
+        /* Right: metadata */
+        const meta = document.createElement("div");
+        meta.className = "book-meta";
+
+        const title = document.createElement("h2");
+        title.className = "book-title";
+        title.textContent = item.title || "Untitled";
+        meta.appendChild(title);
+
+        if (item.byline) {
+          const author = document.createElement("div");
+          author.className = "book-author";
+          author.textContent = "by " + item.byline;
+          meta.appendChild(author);
+        }
+
+        const desc = document.createElement("p");
+        desc.className = "book-desc";
+        desc.textContent = item.summary || "";
+        meta.appendChild(desc);
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "book-meta-row";
+        if (item.publisher) {
+          const pub = document.createElement("span");
+          pub.className = "book-meta-item";
+          pub.textContent = item.publisher;
+          metaRow.appendChild(pub);
+        }
+        if (item.year) {
+          const yr = document.createElement("span");
+          yr.className = "book-meta-item";
+          yr.textContent = item.year;
+          metaRow.appendChild(yr);
+        }
+        if (item.pages) {
+          const pg = document.createElement("span");
+          pg.className = "book-meta-item";
+          pg.textContent = item.pages + " pp";
+          metaRow.appendChild(pg);
+        }
+        if (item.isbn) {
+          const isbn = document.createElement("span");
+          isbn.className = "book-meta-item";
+          isbn.textContent = "ISBN: " + item.isbn;
+          metaRow.appendChild(isbn);
+        }
+        meta.appendChild(metaRow);
+
+        bookBody.appendChild(meta);
+        article.appendChild(bookBody);
+
+        /* Action bar */
+        const actions = document.createElement("div");
+        actions.className = "post-actions";
+
+        const key = likeKeyFor(item, index);
+        const isLiked = likeState.has(key);
+
+        const likeBtn = document.createElement("button");
+        likeBtn.type = "button";
+        likeBtn.className = "post-action-btn post-like-btn" + (isLiked ? " liked" : "");
+        likeBtn.innerHTML = ICON_LIKE;
+        const likeLabel = document.createElement("span");
+        likeLabel.textContent = isLiked ? "Liked" : "Like";
+        likeBtn.appendChild(likeLabel);
+        likeBtn.setAttribute("aria-pressed", isLiked ? "true" : "false");
+        likeBtn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          const nowLiked = !likeState.has(key);
+          if (nowLiked) likeState.add(key);
+          else likeState.delete(key);
+          likeBtn.classList.toggle("liked", nowLiked);
+          likeLabel.textContent = nowLiked ? "Liked" : "Like";
+          likeBtn.setAttribute("aria-pressed", nowLiked ? "true" : "false");
+        });
+
+        const readBtn = document.createElement("a");
+        readBtn.className = "post-action-btn";
+        const safeHref = sanitizeUrl(item.url);
+        readBtn.href = safeHref === "#" ? "#" : safeHref;
+        readBtn.target = "_blank";
+        readBtn.rel = "noopener noreferrer";
+        if (safeHref === "#") readBtn.style.visibility = "hidden";
+        readBtn.innerHTML = ICON_READ;
+        const readLabel = document.createElement("span");
+        readLabel.textContent = "Read Full";
+        readBtn.appendChild(readLabel);
+        readBtn.addEventListener("click", function (event) {
+          if (safeHref === "#") event.preventDefault();
+        });
+
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "post-action-btn";
+        shareBtn.innerHTML = ICON_SHARE;
+        const shareLabel = document.createElement("span");
+        shareLabel.textContent = "Share";
+        shareBtn.appendChild(shareLabel);
+        shareBtn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          const url = item.url || location.href;
+          const finish = function (ok) {
+            shareLabel.textContent = ok ? "Copied ✓" : "Copy Failed";
+            setTimeout(function () { shareLabel.textContent = "Share"; }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () { finish(true); }, function () { finish(false); });
+          } else {
+            finish(false);
+          }
+        });
+
+        actions.appendChild(likeBtn);
+        actions.appendChild(readBtn);
+        actions.appendChild(shareBtn);
+        article.appendChild(actions);
+      }
+
+      function makeBookPlaceholder() {
+        const ph = document.createElement("div");
+        ph.className = "book-cover-placeholder";
+        ph.textContent = "📖";
+        return ph;
+      }
+
       const ICON_LIKE =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
       const ICON_READ =
@@ -4522,6 +4862,12 @@
         article.tabIndex = 0;
         article.setAttribute("role", "button");
         article.setAttribute("aria-label", "Open full story: " + (item.title || "Untitled"));
+
+        /* Books: compact cover + metadata layout */
+        if (sectionName === "Books") {
+          buildBookCard(article, item, sectionName, langName, sourceLabel);
+          return article;
+        }
 
         /* 1) Post Header: avatar + source/byline + time + badges */
         const header = document.createElement("div");
@@ -4741,6 +5087,18 @@
           card.appendChild(top);
           card.appendChild(teams);
           card.appendChild(bdTimeLine);
+
+          // Show the result/score once a match is finished (or live) and the
+          // agent captured an outcome, e.g. football "2 - 1" or cricket
+          // "England won by 5 wickets".
+          const rawResult = String(m.score || "").trim();
+          if (rawResult && (lowerStatus === "completed" || lowerStatus === "live")) {
+            const resultLine = document.createElement("div");
+            resultLine.className = "schedule-result";
+            const prefix = lowerStatus === "live" ? "Score" : "Result";
+            resultLine.textContent = prefix + ": " + rawResult;
+            card.appendChild(resultLine);
+          }
 
           grid.appendChild(card);
         });

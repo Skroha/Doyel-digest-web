@@ -21,6 +21,7 @@ VALID_SECTIONS = (
     "Tech & AI",
     "Tech Articles",
     "Research Papers",
+    "Books",
     "Crypto Market",
     "Skill Market Value",
     "Jobs",
@@ -116,6 +117,25 @@ JOB_URL_HINTS = (
     "/job-seek",
 )
 
+BOOK_DOMAINS = (
+    "goodreads.com",
+    "openlibrary.org",
+    "books.google.com",
+    "googlebooks.com",
+    "archive.org/details",
+    "gutenberg.org",
+    "bookbub.com",
+    "bookshop.org",
+    "books.toscrape.com",
+    "indianculture.gov.in/books",
+    "bookchor.com",
+    "notionpress.com",
+    "bpbonline.com",
+    "rokomari.com",
+    "adhunik.com",
+    "bnccertification.com",
+)
+
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 OLLAMA_MODEL = "qwen3:8b"
@@ -155,6 +175,9 @@ def _resolve_section(raw: Dict[str, Any], link: str) -> str:
         d in link_lower for d in RESEARCH_DOMAINS
     ):
         return "Research Papers"
+
+    if explicit in ("books", "book") or any(d in link_lower for d in BOOK_DOMAINS):
+        return "Books"
 
     if explicit in ("tech & ai", "tech", "ai") or any(d in link_lower for d in TECH_DOMAINS):
         return "Tech & AI"
@@ -202,13 +225,16 @@ def _resolve_sport_category(
 
 
 def _normalize_schedule_entry(raw: Dict[str, Any]) -> Dict[str, str]:
-    """Normalize a match schedule entry with teams, match_type, competition, time_bd, status."""
+    """Normalize a match schedule entry with teams, match_type, competition, time_bd, status, score/result."""
     return {
         "teams": str(raw.get("teams") or "TBA vs TBA").strip(),
         "match_type": str(raw.get("match_type") or "International").strip(),
         "competition": str(raw.get("competition") or "Tournament").strip(),
         "time_bd": str(raw.get("time_bd") or "Time not listed").strip(),
         "status": str(raw.get("status") or "Scheduled").strip(),
+        # For finished/live matches this holds the outcome, e.g. a football
+        # score "2-1" or a cricket result like "England won by 5 wickets".
+        "score": str(raw.get("score") or "").strip(),
     }
 
 
