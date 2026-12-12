@@ -2840,8 +2840,24 @@
   <!-- Single Source of Truth JSON Data Block for Python AI Agent Auto-Updates -->
   <script id="digest-data" type="application/json">
   {
-    "lastUpdated": "Dec 12, 2026 • 07:44 PM",
+    "lastUpdated": "Dec 13, 2026 • 01:07 AM",
     "items": [
+      {
+        "id": "book-1797102469",
+        "section": "Books",
+        "category": "Books",
+        "language": "English",
+        "timestamp": "Dec 13, 2026 • 01:07 AM",
+        "datetime": "Dec 13, 2026 • 01:07 AM",
+        "title": "The Art of Computer Programming",
+        "summary": "The classic multi-volume work on algorithms and programming techniques by Donald Knuth. Widely regarded as the definitive reference in computer science.",
+        "full_content": "Free book: The Art of Computer Programming by Donald E. Knuth\n\nThe classic multi-volume work on algorithms and programming techniques. Considered the definitive reference in computer science.\n\nRead at https://archive.org/details/artofcomputerpro0001knut",
+        "source": "Internet Archive",
+        "url": "https://archive.org/details/artofcomputerpro0001knut",
+        "link": "https://archive.org/details/artofcomputerpro0001knut",
+        "image": "https://archive.org/services/img/artofcomputerpro0001knut",
+        "byline": "Donald E. Knuth"
+      },
       {
         "id": "item-1797083077-0",
         "section": "News",
@@ -5669,7 +5685,7 @@
       const likeState = new Set();
 
       /* Compact Books card layout: cover on left, title/author/meta on right */
-      function buildBookCard(article, item, sectionName, langName, sourceLabel) {
+      function buildBookCard(article, item, sectionName, langName, sourceLabel, index) {
         article.classList.add("book-card");
 
         const header = document.createElement("div");
@@ -5901,7 +5917,7 @@
 
         /* Books: compact cover + metadata layout */
         if (sectionName === "Books") {
-          buildBookCard(article, item, sectionName, langName, sourceLabel);
+          buildBookCard(article, item, sectionName, langName, sourceLabel, index);
           return article;
         }
 
