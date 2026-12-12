@@ -1983,6 +1983,148 @@
       transform: translateY(-1px);
     }
 
+    /* Add Free Book Modal */
+    .add-book-panel {
+      max-width: 520px;
+      padding: 28px;
+    }
+
+    .add-book-desc {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    .add-book-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .add-book-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .add-book-label .ab-required {
+      color: #F87171;
+    }
+
+    .add-book-field input,
+    .add-book-field textarea {
+      appearance: none;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .add-book-field input::placeholder,
+    .add-book-field textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .add-book-field input:focus,
+    .add-book-field textarea:focus {
+      outline: none;
+      border-color: rgba(96, 165, 250, 0.65);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .add-book-field textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .ab-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .add-book-field .ab-error {
+      font-size: 0.78rem;
+      color: #F87171;
+      line-height: 1.5;
+    }
+
+    .add-book-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .ab-cancel-btn {
+      appearance: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .ab-cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+    }
+
+    .ab-submit-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background: rgba(37, 99, 235, 0.28);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.25s ease, transform 0.25s var(--spring-ease);
+    }
+
+    .ab-submit-btn:hover {
+      background: rgba(37, 99, 235, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .ab-success-msg {
+      display: none;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #4ADE80;
+      text-align: center;
+    }
+
+    .ab-success-msg.visible {
+      display: block;
+    }
+
     /* Subtle Footer */
     .site-footer {
       margin-top: 60px;
@@ -2202,6 +2344,26 @@
       .modal-panel {
         padding: 22px;
       }
+
+      .nav-right-actions {
+        gap: 6px;
+      }
+
+      .search-toggle-btn,
+      .add-book-btn {
+        padding: 7px 10px;
+        font-size: 0.75rem;
+      }
+
+      .search-toggle-btn span,
+      .add-book-btn span {
+        display: none;
+      }
+
+      .add-book-btn {
+        min-width: 34px;
+        justify-content: center;
+      }
     }
 
     @media (max-width: 768px) {
@@ -2289,6 +2451,15 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <span>Search</span>
+          </button>
+          <button type="button" class="search-toggle-btn add-book-btn" id="add-book-btn" aria-controls="add-book-modal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5V2.5A2.5 2.5 0 0 1 6.5 2z"></path>
+              <line x1="12" y1="9" x2="12" y2="15"></line>
+              <line x1="9" y1="12" x2="15" y2="12"></line>
+            </svg>
+            <span>Add Free Book</span>
           </button>
         </div>
       </nav>
@@ -2621,6 +2792,48 @@
       <div class="inapp-modal-actions">
         <button type="button" class="inapp-copy-btn" id="inapp-copy-btn">Copy Link</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Add Free Book Modal -->
+  <div class="modal-backdrop" id="add-book-modal" role="dialog" aria-modal="true" aria-labelledby="add-book-title" aria-hidden="true">
+    <div class="modal-panel add-book-panel">
+      <div class="modal-header">
+        <span class="category-badge cat-books">Free Book</span>
+        <button type="button" class="modal-close" id="add-book-close" aria-label="Close add book form">&times;</button>
+      </div>
+      <h2 class="modal-title" id="add-book-title">Add a Free Book</h2>
+      <p class="add-book-desc">Share any free book (archive.org, Google Books, PDF link...) and it will appear in the Books section for everyone to read.</p>
+      <form id="add-book-form" novalidate>
+        <div class="add-book-field">
+          <label class="add-book-label" for="ab-title">Book Title <span class="ab-required">*</span></label>
+          <input type="text" id="ab-title" name="title" placeholder="e.g. Sapiens: A Brief History of Humankind" required />
+        </div>
+        <div class="add-book-field">
+          <label class="add-book-label" for="ab-author">Author</label>
+          <input type="text" id="ab-author" name="byline" placeholder="e.g. Yuval Noah Harari" />
+        </div>
+        <div class="add-book-field">
+          <label class="add-book-label" for="ab-url">Book Website Link <span class="ab-required">*</span></label>
+          <input type="url" id="ab-url" name="url" placeholder="https://archive.org/details/..." required />
+          <p class="ab-hint">Paste the link where the book can be read or downloaded for free.</p>
+        </div>
+        <div class="add-book-field">
+          <label class="add-book-label" for="ab-description">Short Description</label>
+          <textarea id="ab-description" name="summary" rows="3" placeholder="One or two lines about the book..."></textarea>
+        </div>
+        <div class="add-book-actions">
+          <button type="button" class="ab-cancel-btn" id="ab-cancel">Cancel</button>
+          <button type="submit" class="ab-submit-btn" id="ab-submit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Book
+          </button>
+        </div>
+        <p class="ab-success-msg" id="ab-success-msg" role="status" aria-live="polite">Book added to the Books section.</p>
+      </form>
     </div>
   </div>
 
@@ -6028,6 +6241,10 @@
       function applyDigestData(data) {
         if (!data || !Array.isArray(data.items)) return;
         digestItems = data.items;
+        /* Re-attach community-added books (persisted in localStorage) so they survive refresh */
+        if (typeof mergeUserBooksIntoItems === "function") {
+          mergeUserBooksIntoItems();
+        }
         digestSchedules = data.schedules && typeof data.schedules === "object"
           ? {
               football: Array.isArray(data.schedules.football) ? data.schedules.football : [],
@@ -6233,8 +6450,188 @@
         }
       });
 
+      /* ============ Add Free Book Modal ============ */
+      const addBookBtn = document.getElementById("add-book-btn");
+      const addBookModalEl = document.getElementById("add-book-modal");
+      const addBookCloseBtn = document.getElementById("add-book-close");
+      const addBookForm = document.getElementById("add-book-form");
+      const abCancelBtn = document.getElementById("ab-cancel");
+      const abSuccessMsg = document.getElementById("ab-success-msg");
+
+      const BOOKS_STORAGE_KEY = "doyel-digest-user-books";
+
+      function loadUserBooks() {
+        try {
+          const raw = window.localStorage.getItem(BOOKS_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveUserBooks(books) {
+        try {
+          window.localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(books));
+        } catch (_) {
+          // Storage full or unavailable — book still shows this session
+        }
+      }
+
+      function nowLabel() {
+        try {
+          const d = new Date();
+          const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+          const hh = d.getHours();
+          const ampm = hh >= 12 ? "PM" : "AM";
+          const h12 = hh % 12 === 0 ? 12 : hh % 12;
+          const mm = String(d.getMinutes()).padStart(2, "0");
+          return months[d.getMonth()] + " " + String(d.getDate()).padStart(2, "0") + ", " +
+            String(d.getFullYear()) + " • " + String(h12).padStart(2, "0") + ":" + mm + " " + ampm;
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function mergeUserBooksIntoItems() {
+        const userBooks = loadUserBooks();
+        userBooks.forEach(function (item) {
+          const exists = digestItems.some(function (existing) {
+            return existing.id === item.id;
+          });
+          if (!exists) digestItems.unshift(item);
+        });
+      }
+
+      function openAddBookModal() {
+        if (!addBookModalEl) return;
+        addBookModalEl.classList.add("open");
+        addBookModalEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        const titleInput = document.getElementById("ab-title");
+        if (titleInput) titleInput.focus();
+      }
+
+      function closeAddBookModal() {
+        if (!addBookModalEl) return;
+        addBookModalEl.classList.remove("open");
+        addBookModalEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        if (abSuccessMsg) abSuccessMsg.classList.remove("visible");
+      }
+
+      function showErrorFor(input, message) {
+        const field = input ? input.closest(".add-book-field") : null;
+        if (!field) return;
+        const errEl = field.querySelector(".ab-error");
+        if (errEl) errEl.remove();
+        if (message) {
+          const p = document.createElement("p");
+          p.className = "ab-error";
+          p.textContent = message;
+          field.appendChild(p);
+        }
+      }
+
+      function handleAddBookSubmit(event) {
+        event.preventDefault();
+        const titleInput = document.getElementById("ab-title");
+        const authorInput = document.getElementById("ab-author");
+        const urlInput = document.getElementById("ab-url");
+        const descInput = document.getElementById("ab-description");
+
+        let valid = true;
+        const title = String(titleInput.value || "").trim();
+        const author = String(authorInput.value || "").trim();
+        let bookUrl = String(urlInput.value || "").trim();
+        const desc = String(descInput.value || "").trim();
+
+        if (!title) {
+          showErrorFor(titleInput, "Book title is required.");
+          valid = false;
+        } else {
+          showErrorFor(titleInput, null);
+        }
+
+        /* Auto-add protocol so "archive.org/..." also works */
+        if (bookUrl && !/^https?:\/\//i.test(bookUrl)) {
+          bookUrl = "https://" + bookUrl;
+        }
+
+        let parsedUrl = null;
+        if (bookUrl) {
+          try {
+            parsedUrl = new URL(bookUrl, window.location.href);
+          } catch (_) {
+            parsedUrl = null;
+          }
+        }
+        if (!parsedUrl || (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:")) {
+          showErrorFor(urlInput, "Please enter a valid book website link (http/https).");
+          valid = false;
+        } else {
+          showErrorFor(urlInput, null);
+        }
+
+        if (!valid) return;
+
+        const timestamp = nowLabel() || "";
+        const item = {
+          id: "user-book-" + Date.now(),
+          section: "Books",
+          category: "Books",
+          language: "English",
+          timestamp: timestamp,
+          datetime: timestamp,
+          title: title,
+          summary: desc || "Free book shared by a community reader.",
+          full_content:
+            "Free book: " + title +
+            (author ? "\nby " + author : "") +
+            (desc ? "\n\n" + desc : "") +
+            "\n\nRead at " + parsedUrl.href,
+          source: "Community",
+          url: parsedUrl.href,
+          link: parsedUrl.href,
+          image: "",
+          byline: author,
+          publisher: "",
+          year: "",
+          pages: "",
+          isbn: ""
+        };
+
+        const userBooks = loadUserBooks();
+        userBooks.unshift(item);
+        saveUserBooks(userBooks);
+        mergeUserBooksIntoItems();
+        renderCards();
+
+        addBookForm.reset();
+        abSuccessMsg.classList.add("visible");
+        setTimeout(closeAddBookModal, 1400);
+        /* Jump to Books section so the user can see the new card */
+        setSection("Books");
+      }
+
+      addBookBtn.addEventListener("click", openAddBookModal);
+      addBookCloseBtn.addEventListener("click", closeAddBookModal);
+      abCancelBtn.addEventListener("click", closeAddBookModal);
+      addBookForm.addEventListener("submit", handleAddBookSubmit);
+      addBookModalEl.addEventListener("click", function (event) {
+        if (event.target === addBookModalEl) {
+          closeAddBookModal();
+        }
+      });
+      /* ============ End Add Free Book Modal ============ */
+
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
+          if (addBookModalEl && addBookModalEl.classList.contains("open")) {
+            closeAddBookModal();
+            return;
+          }
           if (modalEl.classList.contains("open")) {
             closeModal();
             return;

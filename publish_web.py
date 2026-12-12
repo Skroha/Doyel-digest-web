@@ -496,25 +496,44 @@ def publish_digest_items(
     normalized_new = [_normalize_item(item, idx) for idx, item in enumerate(fresh_incoming)]
 
     merged_raw = normalized_new + existing_items
+    # Per-section caps so one busy section (e.g. News) can't starve the others.
+    # "other" sections (News, Sports, Crypto Market, Skill Market Value, Jobs)
+    # share the max_items pool, but each also gets a hard per-section cap.
+    per_section_cap = {
+        "Tech Articles": 10,
+        "Research Papers": 10,
+        "News": 40,
+        "Sports": 15,
+        "Crypto Market": 10,
+        "Skill Market Value": 10,
+        "Jobs": 10,
+        "Books": 15,
+    }
     filtered_items: List[Dict[str, Any]] = []
+    section_counts: Dict[str, int] = {}
     tech_art_count = 0
     research_count = 0
     other_count = 0
     for item in merged_raw:
         sec = item.get("section") or item.get("category") or "News"
-        if sec == "Tech Articles":
-            if tech_art_count >= 10:
+        if sec in ("Tech Articles", "Research Papers"):
+            cap = 10
+            key = "Tech Articles" if sec == "Tech Articles" else "Research Papers"
+            if section_counts.get(key, 0) >= cap:
                 continue
-            tech_art_count += 1
-            filtered_items.append(item)
-        elif sec == "Research Papers":
-            if research_count >= 10:
-                continue
-            research_count += 1
+            section_counts[key] = section_counts.get(key, 0) + 1
+            if sec == "Tech Articles":
+                tech_art_count += 1
+            else:
+                research_count += 1
             filtered_items.append(item)
         else:
+            sec_cap = per_section_cap.get(sec, 10)
+            if section_counts.get(sec, 0) >= sec_cap:
+                continue
             if other_count >= max_items:
                 continue
+            section_counts[sec] = section_counts.get(sec, 0) + 1
             other_count += 1
             filtered_items.append(item)
 

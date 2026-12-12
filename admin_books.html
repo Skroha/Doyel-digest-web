@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বই অনুমোদন — Admin</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans Bengali","Segoe UI",system-ui,sans-serif; margin:0; padding:16px; background:#f4f6f9; color:#1e293b; }
+  .wrap { max-width:900px; margin:0 auto; }
+  h1 { font-size:1.4rem; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0; }
+  .toolbar button, .toolbar select { padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-size:.9rem; }
+  .toolbar button:hover { background:#e2e8f0; }
+  .toolbar button.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+  .book { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:12px; display:flex; gap:12px; }
+  .book img { width:64px; height:92px; object-fit:cover; border-radius:6px; background:#e2e8f0; }
+  .book .info { flex:1; }
+  .book .info h3 { margin:0 0 4px; font-size:1rem; }
+  .book .meta { font-size:.8rem; color:#64748b; margin-bottom:6px; }
+  .book .desc { font-size:.85rem; color:#334155; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .book .actions { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .book .actions button { padding:6px 12px; border-radius:6px; border:none; cursor:pointer; font-size:.85rem; }
+  .approve { background:#16a34a; color:#fff; }
+  .reject { background:#dc2626; color:#fff; }
+  .preview { background:#2563eb; color:#fff; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:.85rem; display:inline-block; }
+  .status-pending { color:#d97706; font-weight:700; }
+  .status-approved { color:#16a34a; font-weight:700; }
+  .status-rejected { color:#dc2626; font-weight:700; }
+  .empty { text-align:center; padding:40px; color:#64748b; }
+  .stats { display:flex; gap:16px; margin:12px 0; font-size:.9rem; }
+  .stats span { background:#fff; padding:6px 12px; border-radius:999px; border:1px solid #e2e8f0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📚 বই অনুমোদন পেজ (Admin)</h1>
+  <p>নিচে এজেন্ট যে বই সংগ্রহ করেছে সেগুলো দেখুন। <strong>Approve</strong> দিলে ওয়েবসাইটে যাবে, <strong>Reject</strong> দিলে লুকিয়ে থাকবে। বই কোনো ফাইল আপলোড হয় না — শুধু লিংক থাকে।</p>
+
+  <div class="stats">
+    <span>⏳ পেন্ডিং: <strong id="stat-pending">0</strong></span>
+    <span>✅ অনুমোদিত: <strong id="stat-approved">0</strong></span>
+    <span>❌ বাতিল: <strong id="stat-rejected">0</strong></span>
+  </div>
+
+  <div class="toolbar">
+    <select id="filter-status">
+      <option value="pending">শুধু পেন্ডিং দেখাও</option>
+      <option value="all">সব দেখাও</option>
+      <option value="approved">শুধু অনুমোদিত</option>
+      <option value="rejected">শুধু বাতিল</option>
+    </select>
+    <select id="filter-cat">
+      <option value="">সব ক্যাটাগরি</option>
+      <option>Computer Science</option>
+      <option>Bangla Literature</option>
+      <option>History</option>
+      <option>Science</option>
+      <option>Mathematics</option>
+      <option>General Knowledge</option>
+    </select>
+    <button id="btn-approve-all" class="primary">সব পেন্ডিং Approve করো</button>
+    <button id="btn-export">অনুমোদিত JSON কপি করো</button>
+  </div>
+
+  <div id="books-list"></div>
+  <div id="empty" class="empty" style="display:none">কোনো বই নেই। প্রথমে <code>python books_collector.py</code> চালান।</div>
+</div>
+
+<script>
+let books = [];
+
+// Try to load pending_books.json (same folder served locally) — fallback: demo data
+async function loadBooks() {
+  try {
+    const r = await fetch("../AI AGENT/pending_books.json");
+    if (r.ok) {
+      const data = await r.json();
+      books = data.books || [];
+    } else {
+      books = DEMO;
+    }
+  } catch(e) {
+    books = DEMO;
+  }
+  render();
+}
+
+const DEMO = [
+  {title:"Introduction to Algorithms (CLRS)", author:"Cormen et al.", category:"Computer Science", description:"Classic CS textbook on algorithms.", source_url:"https://archive.org/details/introductiontoal0000corm", cover_url:"", source:"Internet Archive", status:"pending"},
+  {title:"Python Crash Course", author:"Eric Matthes", category:"Computer Science", description:"Hands-on Python programming.", source_url:"https://archive.org/details/pythoncrashcours0000matt", cover_url:"", source:"Internet Archive", status:"approved"},
+];
+
+function render() {
+  const statusFilter = document.getElementById("filter-status").value;
+  const catFilter = document.getElementById("filter-cat").value;
+  let filtered = books.filter(b => {
+    if (statusFilter !== "all" && b.status !== statusFilter) return false;
+    if (catFilter && b.category !== catFilter) return false;
+    return true;
+  });
+
+  document.getElementById("stat-pending").textContent = books.filter(b=>b.status==="pending").length;
+  document.getElementById("stat-approved").textContent = books.filter(b=>b.status==="approved").length;
+  document.getElementById("stat-rejected").textContent = books.filter(b=>b.status==="rejected").length;
+
+  const list = document.getElementById("books-list");
+  const empty = document.getElementById("empty");
+  if (!filtered.length) { list.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+
+  list.innerHTML = filtered.map((b, idx) => `
+    <div class="book">
+      <img src="${b.cover_url || ""}" alt="" onerror="this.style.display='none'">
+      <div class="info">
+        <h3>${escapeHtml(b.title)}</h3>
+        <div class="meta">${escapeHtml(b.author)} • ${escapeHtml(b.category)} • ${escapeHtml(b.source)} •
+          <span class="status-${b.status}">${b.status}</span></div>
+        <div class="desc">${escapeHtml(b.description || "")}</div>
+        <div class="actions">
+          <button class="approve" onclick="setStatus(${books.indexOf(b)},'approved')">✅ Approve</button>
+          <button class="reject" onclick="setStatus(${books.indexOf(b)},'rejected')">❌ Reject</button>
+          <a class="preview" href="${b.source_url}" target="_blank" rel="noopener">👁 Preview</a>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function setStatus(idx, status) {
+  books[idx].status = status;
+  saveAndRender();
+}
+
+async function saveAndRender() {
+  // Save back to pending_books.json if served over http with write access,
+  // otherwise just update in-memory and prompt to copy JSON.
+  try {
+    await fetch("../AI AGENT/pending_books.json", {
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({books}, null, 2)
+    });
+  } catch(e) { /* local file:// can't write — user can copy JSON below */ }
+  render();
+}
+
+document.getElementById("filter-status").addEventListener("change", render);
+document.getElementById("filter-cat").addEventListener("change", render);
+document.getElementById("btn-approve-all").addEventListener("click", () => {
+  books.forEach(b => { if (b.status === "pending") b.status = "approved"; });
+  saveAndRender();
+});
+document.getElementById("btn-export").addEventListener("click", () => {
+  const approved = books.filter(b => b.status === "approved");
+  navigator.clipboard.writeText(JSON.stringify(approved, null, 2));
+  alert(`Copied ${approved.length} approved books JSON to clipboard.`);
+});
+
+loadBooks();
+</script>
+</body>
+</html>
